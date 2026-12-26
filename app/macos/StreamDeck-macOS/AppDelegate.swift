@@ -37,6 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     menu.delegate = self
     item.menu = menu
     statusItem = item
+    updater.onStatus = { [deck] in deck.update = $0 }
+    deck.checkForUpdates = { [updater] in updater.check() }
     updater.start()
     showWindow()
   }
@@ -50,9 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     login.target = self
     login.state = LoginItem.isOn ? .on : .off
     menu.addItem(.separator())
-    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-    menu.addItem(withTitle: "스트림덱 \(version)", action: nil, keyEquivalent: "")
-    menu.addItem(withTitle: "업데이트 확인…", action: #selector(checkForUpdates), keyEquivalent: "").target = self
+    menu.addItem(withTitle: "스트림덱 \(UpdateStatus.version)" + (deck.update.text.isEmpty ? "" : " · \(deck.update.text)"), action: nil, keyEquivalent: "")
+    menu.addItem(withTitle: deck.update.buttonTitle, action: #selector(checkForUpdates), keyEquivalent: "").target = self
     menu.addItem(.separator())
     menu.addItem(withTitle: "종료", action: #selector(NSApplication.terminate), keyEquivalent: "q")
   }

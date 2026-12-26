@@ -21,6 +21,9 @@ final class DeckController: ObservableObject {
   @Published private(set) var saving = false
   @Published var message: String?
   @Published var asksAboutLogin = false
+  @Published var update = UpdateStatus.unknown
+  /// Set by the app delegate, which owns the updater.
+  var checkForUpdates: () -> Void = {}
 
   /// The window's own, so ⌘Z and the button undo the same steps.
   let undoManager = UndoManager()

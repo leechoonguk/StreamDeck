@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The keypad and saving on the left, what the selected control does on the right.
 struct DeckView: View {
-  static let size = CGSize(width: 860, height: 540)
+  static let size = CGSize(width: 860, height: 570)
 
   @ObservedObject var deck: DeckController
   @State private var confirming = false
@@ -16,6 +16,15 @@ struct DeckView: View {
         Divider()
         ControlEditor(deck: deck, control: deck.selected).id("\(deck.page)-\(deck.selected.rawValue)")
       }
+      Divider()
+      HStack(spacing: 6) {
+        Text("스트림덱 \(UpdateStatus.version)")
+        if !deck.update.text.isEmpty { Text("· \(deck.update.text)") }
+        Spacer()
+        Button(deck.update.buttonTitle) { deck.checkForUpdates() }.controlSize(.small)
+      }
+      .font(.caption).foregroundStyle(.secondary)
+      .padding(.horizontal, 20).padding(.vertical, 6)
       if let message = deck.message {
         Divider()
         HStack {
@@ -26,7 +35,7 @@ struct DeckView: View {
         .padding(10)
       }
     }
-    .frame(minWidth: 820, minHeight: 480)
+    .frame(minWidth: 820, minHeight: 510)
     .alert("맥을 켤 때 스트림덱도 열까요?", isPresented: $deck.asksAboutLogin) {
       Button("열기") { deck.setOpensAtLogin(true) }
       Button("나중에", role: .cancel) {}

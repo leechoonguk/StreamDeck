@@ -73,8 +73,8 @@ project; it reaches the sources through symlinks.
   it needs neither Input Monitoring nor System & App Protection Override. A change
   that asks for either is a design error (rule://app-native-boundary).
 - **`make app-smoke`** drives the window through Accessibility: open from the menu
-  bar item, close and reopen, opening size (saved frame, else 860×540 content),
-  minimum (820×480 content). It needs a GUI session, so it is not in `verify`.
+  bar item, close and reopen, opening size (saved frame, else 860×570 content),
+  minimum (820×510 content). It needs a GUI session, so it is not in `verify`.
 - **Never drive the GUI by screen coordinates** — a click lands on whichever
   window is there. Use an element's own action, or ask the user.
 - **Editor diagnostics are not the gate.** SourceKit reads one file at a time;

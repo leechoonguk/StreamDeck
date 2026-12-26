@@ -19,6 +19,7 @@
 		DEC0000000000000000000CC /* DeckController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000068 /* DeckController.swift */; };
 		DEC0000000000000000000CD /* KeypadUSB.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000069 /* KeypadUSB.swift */; };
 		DEC000000000000000000BB0 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BB1 /* LoginItem.swift */; };
+		DEC000000000000000000BE0 /* UpdateStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BE1 /* UpdateStatus.swift */; };
 		DEC000000000000000000A10 /* MacRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000A11 /* MacRunner.swift */; };
 		DEC0000000000000000000D0 /* ControlEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC00000000000000000006C /* ControlEditor.swift */; };
 		DEC0000000000000000000D1 /* DeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC00000000000000000006D /* DeckView.swift */; };
@@ -70,6 +71,7 @@
 		DEC000000000000000000068 /* DeckController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckController.swift; sourceTree = "<group>"; };
 		DEC000000000000000000069 /* KeypadUSB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadUSB.swift; sourceTree = "<group>"; };
 		DEC000000000000000000BB1 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
+		DEC000000000000000000BE1 /* UpdateStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateStatus.swift; sourceTree = "<group>"; };
 		DEC000000000000000000A11 /* MacRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRunner.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006C /* ControlEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlEditor.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006D /* DeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckView.swift; sourceTree = "<group>"; };
@@ -142,6 +144,7 @@
 				DEC000000000000000000068 /* DeckController.swift */,
 				DEC000000000000000000069 /* KeypadUSB.swift */,
 				DEC000000000000000000BB1 /* LoginItem.swift */,
+				DEC000000000000000000BE1 /* UpdateStatus.swift */,
 				DEC000000000000000000A11 /* MacRunner.swift */,
 			);
 			path = Core;
@@ -253,6 +256,7 @@
 				DEC0000000000000000000CC /* DeckController.swift in Sources */,
 				DEC0000000000000000000CD /* KeypadUSB.swift in Sources */,
 				DEC000000000000000000BB0 /* LoginItem.swift in Sources */,
+				DEC000000000000000000BE0 /* UpdateStatus.swift in Sources */,
 				DEC000000000000000000A10 /* MacRunner.swift in Sources */,
 				DEC0000000000000000000D0 /* ControlEditor.swift in Sources */,
 				DEC0000000000000000000D1 /* DeckView.swift in Sources */,
@@ -339,13 +343,13 @@
 				CODE_SIGN_ENTITLEMENTS = "StreamDeck-macOS/StreamDeck.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "StreamDeck-macOS/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck;
 				PRODUCT_NAME = StreamDeck;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -359,13 +363,13 @@
 				CODE_SIGN_ENTITLEMENTS = "StreamDeck-macOS/StreamDeck.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "StreamDeck-macOS/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck;
 				PRODUCT_NAME = StreamDeck;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -379,12 +383,12 @@
 				CODE_SIGN_ENTITLEMENTS = StreamDeckWidget/StreamDeckWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = StreamDeckWidget/Info.plist;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck.widget;
 				PRODUCT_NAME = StreamDeckWidget;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -399,12 +403,12 @@
 				CODE_SIGN_ENTITLEMENTS = StreamDeckWidget/StreamDeckWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = StreamDeckWidget/Info.plist;
-				MARKETING_VERSION = 0.7.0;
+				MARKETING_VERSION = 0.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck.widget;
 				PRODUCT_NAME = StreamDeckWidget;
 				PROVISIONING_PROFILE_SPECIFIER = "";
