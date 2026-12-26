@@ -1,0 +1,5 @@
+StreamDeck.app/
+.omp/state/
+.build/
+xcuserdata/
+.DS_Store

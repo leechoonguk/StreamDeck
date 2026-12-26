@@ -1,0 +1,97 @@
+# Sticky Rules
+
+## Session Safety
+
+Never modify `AGENTS.md` or any `.omp/` file without explicit user request.
+`README.md` at the project root is the project's front page: keep it true to
+the code in the same change (rule://root-readme). Its pictures in `docs/` are
+regenerated with `make snapshots`, never edited by hand.
+Never commit or push unless the user explicitly asks in the current turn. This
+one is mechanical, not advisory: `strict-publish-consent.ts` reads the session's
+own entries and blocks the command. Publish with `make commit m="…"` and
+`make push`, which run `make verify` first and stage the tree it read.
+
+## Harness Integrity
+
+When modifying the harness (`.omp/` files, hooks, rules, MCP/LSP config), always reference OMP official documentation (`omp://`) first. The harness is the backbone of your development workflow — changes here affect every session. Read `omp://` docs (settings, hooks, rules, tools, SDK) to understand current behavior before touching anything. Never guess how the harness works; verify against the official guide.
+
+## Language
+
+- Reply in the user's language; repository files keep the project's file language.
+
+## Environment
+
+- No global installs (brew, npm -g, pip) without asking; record what was installed; remove it when done and nothing else (never `brew autoremove`); never run an installer or setup against the real `$HOME` — use `HOME=$(mktemp -d)`; subagent prompts carry the same cleanup duty.
+
+## Workflow
+
+Before creating or editing files in an area, read that area's rulebook entries
+via `rule://<name>` — they are listed in the system prompt with their globs.
+Discovering requirements up front is faster than rediscovering them one verify
+failure at a time. When a verify failure names a rule area, read that rule
+before retrying.
+
+Keep the todo list stateful while debugging: after each verification run, record
+which check is failing and the next single step — it is the task's memory across
+context resets and compactions.
+
+An additive task must not wipe existing code: prefer targeted edits over
+full-file rewrites of existing files, and never truncate a file with `>`.
+Never replace an existing import line with yours — add it alongside; existing
+imports wire modules the rest of the code depends on. Never strip an existing `do`/`try` wrapper while keeping the code it
+wraps.
+
+Run the verification after wiring each layer or file group, not only at the
+end — failures discovered early are cheaper than one pile at the finish.
+Verify by unit while working: `make swift-check`,
+`make swift-test` or the `make check-*` that cover what changed. Do not run
+the full `make verify` during work — it runs once, at commit time, through
+`make commit`/`make push`. Before declaring work done, the unit checks covering
+the last change must be green.
+
+- After a write through anything but the edit tool (redirect, script), re-read before the next anchored edit; never `sed -i` code.
+- A reference the user names (a product, an app, a repo) is read or measured before the implementation it describes.
+- A user-visible fix names which copy the user runs (`StreamDeck.app` at the project root) and replaces it with `make run` when asked.
+
+## Measurement Before Claims
+
+A statement about what a device does, sends or supports — a report layout, a
+key code, a layer switch, "it sends nothing" — needs the output
+that shows it, quoted in the answer or pinned as a test fixture
+(rule://app-native-boundary). Without one it is labelled
+*unverified*, never stated as fact. An unknown protocol is captured before a
+codec is written: a decoder built from assumptions is thrown away when the real
+bytes arrive. No real device name, address or identifier goes into the tree
+(rule://code-layout, Device Literals).
+
+## Observing the Running App
+
+Anything a decision depends on is logged at `notice` — `info` lines are not kept
+for later `log show`; stream into a file the command owns, since a background
+`log stream` dies with its shell. Never drive the GUI by screen coordinates:
+act through Accessibility element actions or ask the user. Start with `make
+doctor` when the app, the widget or a permission misbehaves (rule://app-macos-project).
+
+## Edit Flags
+
+`// intent: replace` is a flag for the edit guard, written in an edit body only.
+Never leave it in a file: `check-code-layout` fails on it. A cutover that removes
+a name everywhere in one patch needs no flag.
+
+## Working pattern
+
+- 작업 중 검증은 바뀐 단위만 돌린다(`make swift-check`·`make swift-test`·해당
+  `make check-*`). 전수 검증 `make verify` 는 커밋할 때 `make commit` 이 한 번 돌린다.
+- 로직은 `Core`·`Shared` 에 먼저 쓰고 `make swift-test` 로 세운 뒤에 화면과 위젯을 잇는다.
+- 한 계층이 서면 그 계층의 검증을 곧바로 돌린다. 끝에 몰아서 하지 않는다.
+- 배선 파일(import·위젯 번들)에 이미 다른 항목이 있으면 **나란히 추가**한다.
+  기존 줄을 교체하지 않는다.
+- 게이트 출력을 `head`/`tail`/`grep` 으로 자르지 않는다. 파이프는 파이프의 종료코드를 돌려주므로 빨간 게이트가
+  초록으로 보인다. 로그가 필요하면 `make <타깃> > 파일 2>&1; echo EXIT=$?` 로 받고 파일을 읽는다.
+
+## Subagents
+
+서브에이전트(`task` 도구)는 세션 모델이 `omlx`(로컬)일 때만 쓰지 않는다 — 로컬 모델은 새 에이전트가 이
+규칙서와 훅 계약을 처음부터 다시 읽는 비용을 감당하지 못한다. 그 밖의 모델에서는 허용하되 서브에이전트는
+Sonnet 으로 돈다 — `strict-no-subagents` 가 둘 다 집행한다(omlx 차단, 그 외 `before_subagent_spawn` 에서
+Sonnet 으로 라우팅). 병렬이 필요하면 도구 호출을 한 턴에 묶는 것이 여전히 먼저다.
