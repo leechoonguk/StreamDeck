@@ -8,9 +8,9 @@
  *   1. StreamDeck runs (one process) and this terminal may drive it
  *   2. three times: "스트림덱 열기…" in the menu bar item's menu opens exactly one
  *      window at the size it had, and its close button leaves none
- *   3. the opening size: the saved frame when the app has one, else 780×520
+ *   3. the opening size: the saved frame when the app has one, else 860×540
  *      content; never below the minimum
- *   4. shrinking to 300×200 stops at the minimum, 720×470 content
+ *   4. shrinking to 300×200 stops at the minimum, 820×480 content
  *   5. the size it was found at is set back, and a window found closed is closed
  *
  * Drives the copy that runs — the build `make run` launched — and changes nothing it does not restore. Not part of `verify`: it
@@ -37,8 +37,8 @@ const APP_NAME = "StreamDeck";
 const MENU_ITEM = "스트림덱 열기…";
 const CYCLES = 3;
 /** Content size the window opens at when the app has no saved frame, and the smallest it may be made. */
-const OPENING = { width: 780, height: 520 };
-const MINIMUM = { width: 720, height: 470 };
+const OPENING = { width: 860, height: 540 };
+const MINIMUM = { width: 820, height: 480 };
 /** The title bar adds to the content height; this range holds any macOS release's. */
 const TITLE_BAR = { least: 20, most: 40 };
 const SHRINK_TO = { width: 300, height: 200 };

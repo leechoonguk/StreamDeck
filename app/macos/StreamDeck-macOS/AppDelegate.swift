@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 import SwiftUI
 
 @main
@@ -12,20 +11,22 @@ struct DeckApp: App {
   }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
   private let deck = DeckController()
+  private let updater = Updater()
   private var statusItem: NSStatusItem?
 
   private lazy var window: NSWindow = {
     let window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 780, height: 520),
+      contentRect: NSRect(origin: .zero, size: DeckView.size),
       styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     window.title = "스트림덱"
     window.isReleasedWhenClosed = false
     window.contentViewController = NSHostingController(rootView: DeckView(deck: deck))
-    window.setContentSize(NSSize(width: 780, height: 520))
+    window.setContentSize(DeckView.size)
     if !window.setFrameUsingName("main") { window.center() }
     window.setFrameAutosaveName("main")
+    window.delegate = self
     return window
   }()
 
@@ -36,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.delegate = self
     item.menu = menu
     statusItem = item
+    updater.start()
     showWindow()
   }
 
@@ -46,17 +48,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.addItem(withTitle: "스트림덱 열기…", action: #selector(showWindow), keyEquivalent: "").target = self
     let login = menu.addItem(withTitle: "로그인 시 열기", action: #selector(toggleLogin), keyEquivalent: "")
     login.target = self
-    login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    login.state = LoginItem.isOn ? .on : .off
+    menu.addItem(.separator())
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    menu.addItem(withTitle: "스트림덱 \(version)", action: nil, keyEquivalent: "")
+    menu.addItem(withTitle: "업데이트 확인…", action: #selector(checkForUpdates), keyEquivalent: "").target = self
     menu.addItem(.separator())
     menu.addItem(withTitle: "종료", action: #selector(NSApplication.terminate), keyEquivalent: "q")
   }
 
-  @objc private func toggleLogin() {
-    do {
-      if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
-      else { try SMAppService.mainApp.register() }
-    } catch { deck.message = "로그인 항목을 바꾸지 못했습니다: \(error.localizedDescription)" }
-  }
+  @objc private func toggleLogin() { deck.setOpensAtLogin(!LoginItem.isOn) }
+
+  @objc private func checkForUpdates() { updater.check() }
+
+  func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? { deck.undoManager }
 
   @objc private func showWindow() {
     NSApp.activate()

@@ -52,27 +52,17 @@ struct DeckWidgetView: View {
         }
       case .systemMedium:
         HStack(spacing: 16) {
-          VStack(spacing: 0) {
-            knob(0)
-            Spacer(minLength: 0)
-            pages(height: 22)
-            Spacer(minLength: 0)
-            knob(1)
-          }
-          .frame(width: 112)
-          Divider()
           keyGrid(titles: false, spacing: 8)
+          Divider()
+          knobs(width: 112)
         }
       default:
         VStack(spacing: 14) {
           header
-          HStack {
-            knob(0)
-            Spacer()
-            knob(1)
+          HStack(spacing: 14) {
+            keyGrid(titles: true, spacing: 8)
+            knobs(width: 112)
           }
-          pages(height: 22)
-          keyGrid(titles: true, spacing: 10)
         }
       }
     }
@@ -105,6 +95,18 @@ struct DeckWidgetView: View {
         .accessibilityAddTraits(index == page ? .isSelected : [])
       }
     }
+  }
+
+  /// The upper and the lower knob with the pages between them.
+  private func knobs(width: CGFloat) -> some View {
+    VStack(spacing: 0) {
+      knob(0)
+      Spacer(minLength: 0)
+      pages(height: 22)
+      Spacer(minLength: 0)
+      knob(1)
+    }
+    .frame(width: width)
   }
 
   private func keyGrid(titles: Bool, spacing: CGFloat) -> some View {

@@ -52,6 +52,9 @@ row plus the `make verify` row).
 | `make help` | `grep -E '^[a-zA-Z_-]+:.*?## .*'` | Show this help |
 | `make build` | `xcodebuild … -derivedDataPath <temporary folder> build` | Build and sign StreamDeck.app at the project root (requires Xcode). Release, in a temporary folder that is unregistered and removed; only the signed app reaches the project (`rule://app-macos-project`) |
 | `make run` | `make build, quit, unregister others, pluginkit -a, open, killall chronod` | Build, quit the running app, drop every other registered copy, re-register the widget and launch the build. A menu bar app keeps the old build alive and the widget host caches the old extension, so both are replaced |
+| `make dist` | `node .omp/hooks/lib/app-release.ts dist` | Build, package and sign the app for an update without publishing. Disk image, feed and checksums go to the system's temporary folder (`rule://release`) |
+| `make release` | `node .omp/hooks/lib/app-release.ts release $(if $(DRY_RUN),--dry-run)` | Tag, sign and publish the project's version as a GitHub release (usage: make release [DRY_RUN=1]). Behind `verify` and `build`; only when the user asks |
+| `make unrelease` | `node .omp/hooks/lib/app-release.ts unrelease $(v)` | Delete a GitHub release and its tag (usage: make unrelease v=vX.Y.Z) |
 | `make app-logs` | `log stream --style compact --info --predicate 'process == "$(APP_NAME)" OR process == "$(APP_NAME)Widget"'` | Stream the log lines of the running app and its widget extension |
 | `make swift-check` | `swiftc -typecheck -parse-as-library -swift-version 5 -sdk "$(SDK)" -target $(SWIFT_TARGET) $(SHARED_SWIFT) $(APP_SWIFT)` | Type-check the app and the widget sources. Two passes, `Shared/` with each target's tree; needs no project file |
 | `make swift-test` | `swift test $(SWIFT_PACKAGE)` | Run the Swift Testing suite over Shared/ and Core/ (SwiftPM). The cache stays in the system's temporary folder, never in the project |

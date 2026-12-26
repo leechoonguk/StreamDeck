@@ -16,7 +16,7 @@ alwaysApply: false
 |---|---|---|
 | Shared | `app/macos/Shared/` | `DeckModel` (controls, actions, three pages, what is stored), `KeyStroke` (HID key codes), `MacStep` (what the Mac does), `DeckPreset` (suggested pages), `SystemShortcut` (macOS shortcuts as set on this Mac) and `SharedStore` (files in the App Group), compiled into the app and the widget |
 | Core | `app/macos/StreamDeck-macOS/Core/` | `KeypadPackets` (action → reports), `KeypadUSB` (the configuration interface), `MacRunner` (reserved shortcuts, opening things), `DeckController` (state, saving) |
-| UI | `app/macos/StreamDeck-macOS/UI/`, `AppDelegate.swift` | the window and the menu bar item |
+| UI | `app/macos/StreamDeck-macOS/UI/`, `AppDelegate.swift`, `Updater.swift` | the window, the menu bar item and Sparkle (`rule://release`) |
 | Widget | `app/macos/StreamDeckWidget/` | the WidgetKit extension: the key map, page by page |
 | Core tests | `app/macos/CoreTests/` | the Swift Testing suite and the icon and snapshot tools |
 

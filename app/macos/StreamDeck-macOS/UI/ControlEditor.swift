@@ -1,7 +1,7 @@
 import SwiftUI
 
 private enum ActionKind: String, CaseIterable {
-  case keep = "그대로 둠", keys = "단축키", mac = "앱·웹사이트 열기", media = "미디어", mouse = "마우스", off = "없음"
+  case keep = "바꾸지 않음", keys = "단축키 누르기", mac = "앱·웹사이트 열기", media = "음악·볼륨", mouse = "마우스", off = "아무것도 안 함"
 
   init(_ action: KeypadAction?) {
     switch action {
@@ -38,18 +38,18 @@ struct ControlEditor: View {
   var body: some View {
     Form {
       Section("페이지 \(deck.page + 1) · \(control.label)") {
-        Picker("보낼 것", selection: kind) { ForEach(ActionKind.allCases, id: \.self) { Text($0.rawValue) } }
+        Picker("할 일", selection: kind) { ForEach(ActionKind.allCases, id: \.self) { Text($0.rawValue) } }
         detail
       }
       if binding != nil {
         Section("표시") {
           TextField("이름", text: text(\.title), prompt: Text(binding?.action.title ?? ""))
-          TextField("SF Symbol", text: text(\.symbol), prompt: Text("기본 아이콘"))
+          SymbolPicker(shown: binding?.shownSymbol ?? "", symbol: text(\.symbol))
         }
       }
       if let stored = deck.config.stored(slot) {
         Section {
-          LabeledContent("키패드에 저장한 값") {
+          LabeledContent("지금 키패드에는") {
             HStack {
               Text(stored == .keys([slot.signal]) ? "맥에 보내는 신호" : stored.title).foregroundStyle(.secondary)
               Button("다시 저장") { deck.config.markStored(slot, nil) }
@@ -68,7 +68,7 @@ struct ControlEditor: View {
     case nil:
       Text("키패드에 원래 들어 있는 설정을 건드리지 않습니다.").foregroundStyle(.secondary)
     case .off:
-      Text("이 자리는 아무것도 보내지 않습니다.").foregroundStyle(.secondary)
+      Text("눌러도 아무 일이 없습니다.").foregroundStyle(.secondary)
     case .keys(let strokes):
       ForEach(strokes.indices, id: \.self) { index in
         LabeledContent(strokes.count == 1 ? "키" : "\(index + 1)번째 키") {
@@ -86,6 +86,7 @@ struct ControlEditor: View {
       }
     case .mac(let steps):
       MacStepsEditor(steps: steps) { set(.mac($0)) }
+      Toggle("맥을 켤 때 스트림덱 열기", isOn: Binding(get: { LoginItem.isOn }, set: deck.setOpensAtLogin))
       Button("지금 실행해 보기") { deck.test(steps) }.disabled(steps.contains { $0.value.isEmpty })
     case .media(let key):
       Picker("키", selection: Binding(get: { key }, set: { set(.media($0)) })) {

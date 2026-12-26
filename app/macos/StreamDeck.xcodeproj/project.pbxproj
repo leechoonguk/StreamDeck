@@ -14,13 +14,17 @@
 		DEC000000000000000000AE0 /* SystemShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000AE1 /* SystemShortcut.swift */; };
 		DEC000000000000000000AD0 /* DeckPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000AD1 /* DeckPreset.swift */; };
 		DEC0000000000000000000CA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000066 /* AppDelegate.swift */; };
+		DEC000000000000000000BA0 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BA1 /* Updater.swift */; };
 		DEC0000000000000000000CB /* KeypadPackets.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000067 /* KeypadPackets.swift */; };
 		DEC0000000000000000000CC /* DeckController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000068 /* DeckController.swift */; };
 		DEC0000000000000000000CD /* KeypadUSB.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000069 /* KeypadUSB.swift */; };
+		DEC000000000000000000BB0 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BB1 /* LoginItem.swift */; };
 		DEC000000000000000000A10 /* MacRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000A11 /* MacRunner.swift */; };
 		DEC0000000000000000000D0 /* ControlEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC00000000000000000006C /* ControlEditor.swift */; };
 		DEC0000000000000000000D1 /* DeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC00000000000000000006D /* DeckView.swift */; };
+		DEC000000000000000000BD0 /* KeypadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BD1 /* KeypadView.swift */; };
 		DEC0000000000000000000D2 /* StrokeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC00000000000000000006E /* StrokeEditor.swift */; };
+		DEC000000000000000000BC0 /* SymbolPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000BC1 /* SymbolPicker.swift */; };
 		DEC000000000000000000A20 /* MacStepsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000A21 /* MacStepsEditor.swift */; };
 		DEC0000000000000000000D3 /* DeckModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000064 /* DeckModel.swift */; };
 		DEC0000000000000000000D4 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000065 /* SharedStore.swift */; };
@@ -33,6 +37,7 @@
 		DEC0000000000000000000D7 /* PageIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000071 /* PageIntent.swift */; };
 		DEC00000000000000000012C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000006 /* Assets.xcassets */; };
 		DEC00000000000000000012D /* StreamDeckWidget.appex in Embed Widget */ = {isa = PBXBuildFile; fileRef = DEC000000000000000000005 /* StreamDeckWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DEC0000000000000000000B1 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = DEC0000000000000000000B2 /* Sparkle */; };
 /* End PBXBuildFile section */
 		DEC000000000000000000027 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -60,13 +65,17 @@
 		DEC000000000000000000AE1 /* SystemShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemShortcut.swift; sourceTree = "<group>"; };
 		DEC000000000000000000AD1 /* DeckPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckPreset.swift; sourceTree = "<group>"; };
 		DEC000000000000000000066 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		DEC000000000000000000BA1 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		DEC000000000000000000067 /* KeypadPackets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadPackets.swift; sourceTree = "<group>"; };
 		DEC000000000000000000068 /* DeckController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckController.swift; sourceTree = "<group>"; };
 		DEC000000000000000000069 /* KeypadUSB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadUSB.swift; sourceTree = "<group>"; };
+		DEC000000000000000000BB1 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
 		DEC000000000000000000A11 /* MacRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRunner.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006C /* ControlEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlEditor.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006D /* DeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckView.swift; sourceTree = "<group>"; };
+		DEC000000000000000000BD1 /* KeypadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadView.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006E /* StrokeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeEditor.swift; sourceTree = "<group>"; };
+		DEC000000000000000000BC1 /* SymbolPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymbolPicker.swift; sourceTree = "<group>"; };
 		DEC000000000000000000A21 /* MacStepsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacStepsEditor.swift; sourceTree = "<group>"; };
 		DEC00000000000000000006F /* DeckWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckWidget.swift; sourceTree = "<group>"; };
 		DEC000000000000000000070 /* DeckWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckWidgetBundle.swift; sourceTree = "<group>"; };
@@ -116,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				DEC000000000000000000066 /* AppDelegate.swift */,
+				DEC000000000000000000BA1 /* Updater.swift */,
 				DEC000000000000000000017 /* Core */,
 				DEC000000000000000000018 /* UI */,
 				DEC000000000000000000006 /* Assets.xcassets */,
@@ -131,6 +141,7 @@
 				DEC000000000000000000067 /* KeypadPackets.swift */,
 				DEC000000000000000000068 /* DeckController.swift */,
 				DEC000000000000000000069 /* KeypadUSB.swift */,
+				DEC000000000000000000BB1 /* LoginItem.swift */,
 				DEC000000000000000000A11 /* MacRunner.swift */,
 			);
 			path = Core;
@@ -141,7 +152,9 @@
 			children = (
 				DEC00000000000000000006C /* ControlEditor.swift */,
 				DEC00000000000000000006D /* DeckView.swift */,
+				DEC000000000000000000BD1 /* KeypadView.swift */,
 				DEC00000000000000000006E /* StrokeEditor.swift */,
+				DEC000000000000000000BC1 /* SymbolPicker.swift */,
 				DEC000000000000000000A21 /* MacStepsEditor.swift */,
 			);
 			path = UI;
@@ -176,6 +189,9 @@
 				DEC000000000000000000025 /* PBXTargetDependency */,
 			);
 			name = "StreamDeck-macOS";
+			packageProductDependencies = (
+				DEC0000000000000000000B2 /* Sparkle */,
+			);
 			productName = "StreamDeck-macOS";
 			productReference = DEC000000000000000000004 /* StreamDeck.app */;
 			productType = "com.apple.product-type.application";
@@ -210,6 +226,9 @@
 				Base,
 			);
 			mainGroup = DEC000000000000000000002;
+			packageReferences = (
+				DEC0000000000000000000B3 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			productRefGroup = DEC000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -229,13 +248,17 @@
 				DEC000000000000000000AE0 /* SystemShortcut.swift in Sources */,
 				DEC000000000000000000AD0 /* DeckPreset.swift in Sources */,
 				DEC0000000000000000000CA /* AppDelegate.swift in Sources */,
+				DEC000000000000000000BA0 /* Updater.swift in Sources */,
 				DEC0000000000000000000CB /* KeypadPackets.swift in Sources */,
 				DEC0000000000000000000CC /* DeckController.swift in Sources */,
 				DEC0000000000000000000CD /* KeypadUSB.swift in Sources */,
+				DEC000000000000000000BB0 /* LoginItem.swift in Sources */,
 				DEC000000000000000000A10 /* MacRunner.swift in Sources */,
 				DEC0000000000000000000D0 /* ControlEditor.swift in Sources */,
 				DEC0000000000000000000D1 /* DeckView.swift in Sources */,
+				DEC000000000000000000BD0 /* KeypadView.swift in Sources */,
 				DEC0000000000000000000D2 /* StrokeEditor.swift in Sources */,
+				DEC000000000000000000BC0 /* SymbolPicker.swift in Sources */,
 				DEC000000000000000000A20 /* MacStepsEditor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -244,6 +267,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DEC0000000000000000000B1 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -315,12 +339,13 @@
 				CODE_SIGN_ENTITLEMENTS = "StreamDeck-macOS/StreamDeck.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "StreamDeck-macOS/Info.plist";
-				MARKETING_VERSION = 0.6.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck;
 				PRODUCT_NAME = StreamDeck;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -334,12 +359,13 @@
 				CODE_SIGN_ENTITLEMENTS = "StreamDeck-macOS/StreamDeck.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "StreamDeck-macOS/Info.plist";
-				MARKETING_VERSION = 0.6.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck;
 				PRODUCT_NAME = StreamDeck;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -353,12 +379,12 @@
 				CODE_SIGN_ENTITLEMENTS = StreamDeckWidget/StreamDeckWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = StreamDeckWidget/Info.plist;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck.widget;
 				PRODUCT_NAME = StreamDeckWidget;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -373,12 +399,12 @@
 				CODE_SIGN_ENTITLEMENTS = StreamDeckWidget/StreamDeckWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = X575PLRF8N;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = StreamDeckWidget/Info.plist;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.uk.deck.widget;
 				PRODUCT_NAME = StreamDeckWidget;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -413,6 +439,25 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DEC0000000000000000000B3 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.9.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DEC0000000000000000000B2 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DEC0000000000000000000B3 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DEC000000000000000000001 /* Project object */;
 }

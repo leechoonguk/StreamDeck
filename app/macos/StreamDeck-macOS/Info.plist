@@ -26,5 +26,11 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/leechoonguk/StreamDeck/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>2oiLj0Yjry5IqSSiDEJeIF80XnAdTpOadjeH+hNwsTg=</string>
 </dict>
 </plist>

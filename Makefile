@@ -1,4 +1,4 @@
-.PHONY: help build run app-logs swift-check swift-test app-icon snapshots verify clean commit push \
+.PHONY: help build run dist release unrelease app-logs swift-check swift-test app-icon snapshots verify clean commit push \
 	app-smoke doctor hook-report \
 	check-app-duplicate-blocks check-app-macos-project check-app-native-boundary check-code-layout check-makefiles \
 	check-omp-hooks check-omp-probes check-omp-rules check-omp-skills check-omp-types check-readme check-tooling check-verify
@@ -13,6 +13,8 @@ APP_NAME := StreamDeck
 # cache in the system's temporary folder (rule://app-macos-project).
 BUILT_APP := $(CURDIR)/$(APP_NAME).app
 SWIFT_CACHE := $(shell getconf DARWIN_USER_TEMP_DIR)streamdeck-swiftpm
+# Sparkle, fetched once; `app-release.ts` signs with the tools inside it.
+PACKAGES := $(HOME)/Library/Caches/com.uk.deck.build
 SWIFT_PACKAGE := --package-path $(MACOS)/CoreTests --scratch-path $(SWIFT_CACHE)
 
 SWIFT_TARGET := arm64-apple-macos14.0
@@ -27,7 +29,7 @@ help: ## Show this help
 
 build: ## Build and sign StreamDeck.app at the project root (requires Xcode)
 	@set -e; work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -derivedDataPath "$$work" -quiet build; \
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -derivedDataPath "$$work" -clonedSourcePackagesDirPath "$(PACKAGES)" -quiet build; \
 	node .omp/hooks/lib/app-launch-services.ts unregister-under "$$work"; \
 	rm -rf "$(BUILT_APP)"; ditto "$$work/Build/Products/Release/$(APP_NAME).app" "$(BUILT_APP)"
 
@@ -40,6 +42,16 @@ run: ## Build, quit the running app, drop every other registered copy, re-regist
 	pluginkit -a "$(BUILT_APP)/Contents/PlugIns/StreamDeckWidget.appex"
 	open "$(BUILT_APP)"
 	-killall chronod
+
+# Releases (rule://release): what installed copies update themselves from.
+dist: build ## Build, package and sign the app for an update without publishing
+	node .omp/hooks/lib/app-release.ts dist
+
+release: verify build ## Tag, sign and publish the project's version as a GitHub release (usage: make release [DRY_RUN=1])
+	node .omp/hooks/lib/app-release.ts release $(if $(DRY_RUN),--dry-run)
+
+unrelease: ## Delete a GitHub release and its tag (usage: make unrelease v=vX.Y.Z)
+	node .omp/hooks/lib/app-release.ts unrelease $(v)
 
 app-logs: ## Stream the log lines of the running app and its widget extension
 	log stream --style compact --info --predicate 'process == "$(APP_NAME)" OR process == "$(APP_NAME)Widget"'

@@ -56,6 +56,7 @@ one answer now.
 | `tooling.md` | `strict-tooling.ts` | `check-tooling.ts` + `check-omp-types.ts` (its TypeScript type-checks) |
 | `root-makefile.md` | `strict-command-routing.ts` | `check-makefiles.ts` + `check-verify.ts` (runs the gate the table documents) |
 | `root-readme.md` | `strict-command-routing.ts` | `check-readme.ts` |
+| `release.md` | `strict-publish-consent.ts` | — |
 | `root-git-workflow.md` | `strict-verified-git.ts` + `strict-publish-consent.ts` | — |
 | `omp-conventions.md` | — | `check-omp-rules.ts` |
 | `omp-naming-consistency.md` | — | `check-omp-rules.ts` (rule prefix↔globs) + `check-omp-hooks.ts` (hook name↔paths) |

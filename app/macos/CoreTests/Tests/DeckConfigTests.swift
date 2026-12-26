@@ -97,4 +97,26 @@ struct DeckConfigTests {
     #expect(SystemShortcut.stroke(from: entry(true)) == KeyStroke("⌃⇥"))
     #expect(SystemShortcut.stroke(from: entry(false)) == nil)
   }
+
+  @Test func swappingMovesAnActionInsteadOfDoublingIt() {
+    var config = DeckConfig()
+    let copy = KeyBinding(title: "복사", action: .keys([KeyStroke("⌘C")!]))
+    config[0, .key1] = copy
+    config.swap(0, .key1, .key2)
+    #expect(config[0, .key1] == nil && config[0, .key2] == copy)
+    config.markStored(.init(page: 0, control: .key2), copy.action)
+    config.swap(0, .key2, .key3)
+    #expect(config[0, .key2]?.action == .off && config[0, .key3] == copy)
+  }
+
+  @Test func undoRestoresChoicesButNotWhatTheKeypadHolds() {
+    let deck = DeckController(live: false)
+    deck.config.fill(page: 0, with: .basic)
+    let slot = DeckConfig.Slot(page: 0, control: .key1)
+    deck.config.markStored(slot, deck.config[0, .key1]?.action)
+    deck.undoManager.undo()
+    #expect(deck.config.isUntouched && deck.config.stored(slot) != nil)
+    deck.undoManager.redo()
+    #expect(deck.config[0, .key1] == DeckPreset.basic.bindings[.key1])
+  }
 }

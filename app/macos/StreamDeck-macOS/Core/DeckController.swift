@@ -6,12 +6,24 @@ import WidgetKit
 
 /// The app's state: the key map, and whether it can be stored on the keypad now.
 final class DeckController: ObservableObject {
-  @Published var config: DeckConfig { didSet { if config != oldValue { publish() } } }
+  @Published var config: DeckConfig {
+    didSet {
+      guard config != oldValue else { return }
+      if config.differs(from: oldValue) {
+        undoManager.registerUndo(withTarget: self) { $0.config.restoreChoices(of: oldValue) }
+      }
+      publish()
+    }
+  }
   @Published var selected: ControlID = .key1
   @Published var page = 0
   @Published private(set) var connected = false
   @Published private(set) var saving = false
   @Published var message: String?
+  @Published var asksAboutLogin = false
+
+  /// The window's own, so ⌘Z and the button undo the same steps.
+  let undoManager = UndoManager()
 
   /// Read with `make app-logs`: whether a press reached the app, and what was stored.
   private static let log = Logger(subsystem: "com.uk.deck", category: "keypad")
@@ -72,9 +84,21 @@ final class DeckController: ObservableObject {
         self.saving = false
         Self.log.notice("stored \(stored.count) of \(jobs.count): \(failure?.localizedDescription ?? "ok", privacy: .public)")
         self.message = failure.map { "\(stored.count)개를 저장한 뒤 멈췄습니다. \($0.localizedDescription)" }
-          ?? "\(stored.count)개를 키패드에 보냈습니다. 키를 눌러 확인해 보세요."
+          ?? "\(stored.count)개를 키패드에 저장했습니다. 이제 블루투스로도 동작합니다."
+        if failure == nil, !config.macSteps.isEmpty, LoginItem.shouldAsk() { self.asksAboutLogin = true }
       }
     }
+  }
+
+  func swap(_ first: ControlID, _ second: ControlID) {
+    config.swap(page, first, second)
+    selected = second
+  }
+
+  func setOpensAtLogin(_ on: Bool) {
+    objectWillChange.send()
+    do { try LoginItem.set(on) }
+    catch { message = "로그인 항목을 바꾸지 못했습니다: \(error.localizedDescription)" }
   }
 
   /// Runs what a control does, to try it without the keypad.

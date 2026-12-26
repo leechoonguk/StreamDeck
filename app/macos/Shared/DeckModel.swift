@@ -22,11 +22,13 @@ enum ControlID: String, Codable, CaseIterable, Identifiable {
   }
 
   var label: String {
-    if let index = Self.keys.firstIndex(of: self) { return "키 \(index + 1)" }
-    let knob = Self.knobs[0].contains(self) ? "노브 1" : "노브 2"
+    if let index = Self.keys.firstIndex(of: self) {
+      return ["윗줄", "가운데 줄", "아랫줄"][index / 3] + " " + ["왼쪽", "가운데", "오른쪽"][index % 3] + " 키"
+    }
+    let knob = Self.knobs[0].contains(self) ? "위 노브" : "아래 노브"
     switch self {
-    case .knob1Left, .knob2Left: return "\(knob) 왼쪽으로"
-    case .knob1Right, .knob2Right: return "\(knob) 오른쪽으로"
+    case .knob1Left, .knob2Left: return "\(knob) 왼쪽으로 돌리기"
+    case .knob1Right, .knob2Right: return "\(knob) 오른쪽으로 돌리기"
     default: return "\(knob) 누르기"
     }
   }
@@ -210,9 +212,36 @@ struct DeckConfig: Codable, Equatable {
     return slot.held(action) != stored(slot)
   }
 
+  func hasPending(page: Int) -> Bool { ControlID.allCases.contains { isPending(page, $0) } }
+
+  /// Nothing was ever chosen here.
+  var isUntouched: Bool { bindings.allSatisfy(\.isEmpty) }
+
   /// Everything the next save has to write.
   var pending: [Slot] {
     Slot.all.filter { isPending($0.page, $0.control) }
+  }
+
+  /// Exchanges two controls. One that was never set has nothing to give: the
+  /// other then goes quiet if the keypad holds its action, instead of doubling it.
+  mutating func swap(_ page: Int, _ first: ControlID, _ second: ControlID) {
+    func moved(_ binding: KeyBinding?, leaving slot: Slot) -> KeyBinding? {
+      binding ?? (stored(slot) == nil ? nil : KeyBinding(action: .off))
+    }
+    let (one, two) = (self[page, first], self[page, second])
+    self[page, first] = moved(two, leaving: Slot(page: page, control: first))
+    self[page, second] = moved(one, leaving: Slot(page: page, control: second))
+  }
+
+  /// Takes the choices of an earlier map; what the keypad holds stays as it is.
+  mutating func restoreChoices(of earlier: DeckConfig) { bindings = earlier.bindings }
+
+  /// Whether the maps differ in more than names, which are undone while typing.
+  func differs(from other: DeckConfig) -> Bool {
+    func unnamed(_ config: DeckConfig) -> [[String: KeyBinding]] {
+      config.bindings.map { $0.mapValues { KeyBinding(symbol: $0.symbol, action: $0.action) } }
+    }
+    return unnamed(self) != unnamed(other)
   }
 
   /// Every control of the pages sends nothing, also those this app never wrote.

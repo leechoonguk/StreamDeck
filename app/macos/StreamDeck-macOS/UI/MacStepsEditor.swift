@@ -24,7 +24,7 @@ struct MacStepsEditor: View {
       }
     }
     Button("이어서 할 일 추가") { onChange(steps + [MacStep(kind: .app)]) }
-    Text("스트림덱이 켜져 있을 때 동작합니다. 메뉴 막대에서 *로그인 시 열기*를 켜 두면 편합니다.")
+    Text("스트림덱이 켜져 있을 때 동작합니다.")
       .font(.caption).foregroundStyle(.secondary)
       .task {
         shortcutNames = await Task.detached { MacRunner.shortcutNames() }.value

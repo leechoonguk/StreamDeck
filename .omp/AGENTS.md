@@ -33,7 +33,7 @@ app/macos/
   StreamDeck.xcodeproj        targets, signing, App Group (rule://app-macos-project)
   Shared/                     DeckModel, KeyStroke, MacStep, DeckPreset, SystemShortcut, SharedStore — compiled into the app and the widget
   StreamDeck-macOS/Core/      KeypadPackets, KeypadUSB, MacRunner, DeckController
-  StreamDeck-macOS/UI/        DeckView, ControlEditor, StrokeEditor, MacStepsEditor
+  StreamDeck-macOS/UI/        DeckView, KeypadView, ControlEditor, StrokeEditor, MacStepsEditor, SymbolPicker
   StreamDeckWidget/           the WidgetKit extension
   CoreTests/                  SwiftPM: tests, streamdeck-icon, streamdeck-snapshots
 .omp/                         rules/ hooks/ extensions/ skills/ (this harness)

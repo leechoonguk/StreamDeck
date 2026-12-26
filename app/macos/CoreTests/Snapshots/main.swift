@@ -50,7 +50,7 @@ try MainActor.assumeIsolated {
   let deck = DeckController(live: false)
   deck.config = .example
   deck.selected = .key4
-  let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 520), styleMask: [.titled], backing: .buffered, defer: false)
+  let window = NSWindow(contentRect: NSRect(origin: .zero, size: DeckView.size), styleMask: [.titled], backing: .buffered, defer: false)
   let host = NSHostingView(rootView: DeckView(deck: deck).background(Color(nsColor: .windowBackgroundColor)))
   window.contentView = host
   host.layoutSubtreeIfNeeded()
