@@ -79,12 +79,16 @@ struct KeypadView: View {
 
   /// Chosen here, not on the keypad yet.
   @ViewBuilder private func pendingDot(_ control: ControlID) -> some View {
-    if deck.config.isPending(deck.page, control) { Circle().fill(.orange).frame(width: 7, height: 7) }
+    if deck.config[deck.page, control]?.action.isIncomplete == true {
+      Image(systemName: "exclamationmark.circle.fill").font(.caption2).foregroundStyle(.orange)
+    } else if deck.config.isPending(deck.page, control) {
+      Circle().fill(.orange).frame(width: 7, height: 7)
+    }
   }
 
   private func describe(_ control: ControlID) -> String {
     let title = deck.config[deck.page, control]?.shownTitle ?? "바꾸지 않음"
-    return "\(control.label): \(title)" + (deck.config.isPending(deck.page, control) ? " (저장 안 됨)" : "")
+    return "\(control.label): \(title)" + (deck.config.isUnsaved(deck.page, control) ? " (저장 안 됨)" : "")
   }
 
   private func ring(_ control: ControlID) -> Color { deck.selected == control ? .accentColor : .clear }

@@ -49,9 +49,9 @@ struct DeckConfigTests {
     let slot = DeckConfig.Slot(page: 2, control: .knob2Right)
     config[2, .knob2Right] = KeyBinding(action: .mac([MacStep(kind: .url, value: "example.com")]))
     #expect(config.pending == [slot])
-    config.markStored(slot, config[2, .knob2Right]?.action)
+    config.markStored(slot, config[2, .knob2Right]!.action)
     #expect(config.stored(slot) == .keys([slot.signal]) && config.pending.isEmpty)
-    config[2, .knob2Right]?.action = .mac([MacStep(kind: .shortcut, value: "불 끄기"), MacStep(kind: .app)])
+    config[2, .knob2Right]?.action = .mac([MacStep(kind: .shortcut, value: "불 끄기"), MacStep(kind: .timer, value: "5")])
     #expect(config.pending.isEmpty && config.macSteps.keys.contains(slot))
   }
 
@@ -113,10 +113,88 @@ struct DeckConfigTests {
     let deck = DeckController(live: false)
     deck.config.fill(page: 0, with: .basic)
     let slot = DeckConfig.Slot(page: 0, control: .key1)
-    deck.config.markStored(slot, deck.config[0, .key1]?.action)
+    deck.config.markStored(slot, deck.config[0, .key1]!.action)
     deck.undoManager.undo()
     #expect(deck.config.isUntouched && deck.config.stored(slot) != nil)
     deck.undoManager.redo()
     #expect(deck.config[0, .key1] == DeckPreset.basic.bindings[.key1])
+  }
+
+  @Test func anUnreadableMapIsKept() throws {
+    let store = SharedStore(
+      directory: FileManager.default.temporaryDirectory.appendingPathComponent("streamdeck-test-\(UUID().uuidString)"))
+    defer { try? FileManager.default.removeItem(at: store.directory) }
+    #expect(!store.exists(SharedStore.mapFile))
+    try store.write(["from": "a newer version"], as: SharedStore.mapFile)
+    #expect(store.read(DeckConfig.self, from: SharedStore.mapFile) == nil)
+    let kept = try store.setAside(SharedStore.mapFile)
+    #expect(!store.exists(SharedStore.mapFile))
+    #expect(store.read([String: String].self, from: kept.lastPathComponent) == ["from": "a newer version"])
+  }
+
+  @Test func anActionWithNothingToActOnIsNotSaved() {
+    var config = DeckConfig()
+    let slot = DeckConfig.Slot(page: 0, control: .key1)
+    config[0, .key1] = KeyBinding(action: .mac([MacStep(kind: .app)]))
+    #expect(config.pending.isEmpty && config.incomplete == [slot])
+    config[0, .key1]?.action = .mac([MacStep(kind: .text, value: "안녕")])
+    #expect(config.pending == [slot] && config.incomplete.isEmpty)
+  }
+
+  @Test func undoTakesTypingAsOneStep() {
+    let deck = DeckController(live: false)
+    deck.undoManager.groupsByEvent = false
+    func step(_ change: () -> Void) {
+      deck.undoManager.beginUndoGrouping()
+      change()
+      deck.undoManager.endUndoGrouping()
+    }
+    step { deck.config.fill(page: 0, with: .basic) }
+    step { deck.config[2, .key9] = KeyBinding(action: .mac([MacStep(kind: .text)])) }
+    for text in ["안", "안녕", "안녕하세요"] { step { deck.config[2, .key9]?.action = .mac([MacStep(kind: .text, value: text)]) } }
+    for name in ["내", "내 복사"] { step { deck.config[0, .key1]?.title = name } }
+    // Letters that register nothing leave empty groups here: undo until something changes.
+    func undoOnce() {
+      let before = deck.config
+      while deck.config == before && deck.undoManager.canUndo { deck.undoManager.undo() }
+    }
+    undoOnce()
+    #expect(deck.config[0, .key1]?.title == "복사")
+    #expect(deck.config[2, .key9]?.action == .mac([MacStep(kind: .text, value: "안녕하세요")]))
+    undoOnce()
+    #expect(deck.config[2, .key9]?.action == .mac([MacStep(kind: .text)]))
+    #expect(deck.page == 2 && deck.selected == .key9)
+    #expect(deck.config[0, .key1]?.action == DeckPreset.basic.bindings[.key1]?.action)
+  }
+
+  @Test func undoBringsBackTheNamesAPresetReplaced() {
+    let deck = DeckController(live: false)
+    deck.undoManager.groupsByEvent = false
+    func step(_ change: () -> Void) {
+      deck.undoManager.beginUndoGrouping()
+      change()
+      deck.undoManager.endUndoGrouping()
+    }
+    step { deck.config.fill(page: 0, with: .basic) }
+    step { deck.config[0, .key1]?.title = "내 복사"; deck.config[0, .key2]?.title = "내 붙여넣기" }
+    step { deck.config.fill(page: 0, with: .basic) }
+    #expect(deck.config[0, .key1]?.title == "복사")
+    deck.undoManager.undo()
+    #expect(deck.config[0, .key1]?.title == "내 복사" && deck.config[0, .key2]?.title == "내 붙여넣기")
+  }
+
+  @Test func writingAgainKeepsWhatIsKnownAndOldFilesStillRead() throws {
+    var config = DeckConfig()
+    let slot = DeckConfig.Slot(page: 0, control: .key1)
+    config[0, .key1] = KeyBinding(action: .media(.mute))
+    config.markStored(slot, .media(.mute))
+    let old = try JSONEncoder().encode(config)
+    #expect(!String(decoding: old, as: UTF8.self).contains("rewrite"))
+    #expect(try JSONDecoder().decode(DeckConfig.self, from: old) == config)
+    config.writeAgain(slot)
+    #expect(config.pending == [slot] && config.isOverwritten(slot) && config.stored(slot) == .media(.mute))
+    #expect(try JSONDecoder().decode(DeckConfig.self, from: JSONEncoder().encode(config)) == config)
+    config.markStored(slot, .media(.mute))
+    #expect(config.pending.isEmpty)
   }
 }

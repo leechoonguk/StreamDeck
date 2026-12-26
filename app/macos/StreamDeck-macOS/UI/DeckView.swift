@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The keypad and saving on the left, what the selected control does on the right.
@@ -14,7 +15,7 @@ struct DeckView: View {
       HStack(spacing: 0) {
         pad.frame(width: 420)
         Divider()
-        ControlEditor(deck: deck, control: deck.selected).id("\(deck.page)-\(deck.selected.rawValue)")
+        ControlEditor(deck: deck, page: deck.page, control: deck.selected).id("\(deck.page)-\(deck.selected.rawValue)")
       }
       Divider()
       HStack(spacing: 6) {
@@ -30,7 +31,10 @@ struct DeckView: View {
         HStack {
           Text(message).font(.callout)
           Spacer()
-          Button("닫기") { deck.message = nil }
+          if let file = deck.keptFile {
+            Button("Finder에서 보기") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+          }
+          Button("닫기") { deck.closeMessage() }
         }
         .padding(10)
       }
@@ -119,6 +123,15 @@ struct DeckView: View {
         }
         .buttonStyle(.borderedProminent).controlSize(.large)
         .disabled(!deck.connected || deck.saving)
+      }
+    } else if let empty = deck.config.incomplete.first {
+      card(.orange) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text("할 일이 비어 있는 키 \(deck.config.incomplete.count)개").font(.headline)
+          Text("페이지 \(empty.page + 1) \(empty.control.label)").font(.caption).foregroundStyle(.secondary)
+        }
+        Spacer()
+        Button("채우러 가기") { (deck.page, deck.selected) = (empty.page, empty.control) }
       }
     } else if deck.config.isUntouched {
       card(.accentColor) {

@@ -3,7 +3,7 @@ import Foundation
 /// One thing the Mac does for a control; the keypad only sends the signal.
 struct MacStep: Codable, Equatable {
   enum Kind: String, Codable, CaseIterable {
-    case app, quit, file, url, shortcut
+    case app, quit, file, url, shortcut, text, timer
 
     var label: String {
       switch self {
@@ -12,6 +12,8 @@ struct MacStep: Codable, Equatable {
       case .file: return "파일·폴더 열기"
       case .url: return "웹사이트 열기"
       case .shortcut: return "단축어 실행"
+      case .text: return "문구 복사"
+      case .timer: return "타이머"
       }
     }
 
@@ -22,12 +24,14 @@ struct MacStep: Codable, Equatable {
       case .file: return "folder.fill"
       case .url: return "globe"
       case .shortcut: return "wand.and.stars"
+      case .text: return "text.quote"
+      case .timer: return "timer"
       }
     }
   }
 
   var kind: Kind
-  /// A path, an address or the name of a shortcut.
+  /// A path, an address, the name of a shortcut, a text or a number of minutes.
   var value = ""
 
   var name: String {
@@ -36,6 +40,10 @@ struct MacStep: Codable, Equatable {
     case .file: return URL(fileURLWithPath: value).lastPathComponent
     case .url: return url?.host() ?? value
     case .shortcut: return value
+    case .text:
+      let line = value.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+      return line.count > 20 ? line.prefix(20) + "…" : line
+    case .timer: return "\(value)분 타이머"
     }
   }
 
@@ -43,6 +51,15 @@ struct MacStep: Codable, Equatable {
     if value.isEmpty { return kind.label }
     return kind == .quit ? "\(name) 종료" : name
   }
+
+  /// Whole minutes of a timer.
+  var minutes: Int? { kind == .timer ? Int(value).flatMap { $0 > 0 ? $0 : nil } : nil }
+
+  /// A timer shows its minutes, so two of them differ where names do not fit.
+  var symbol: String { minutes.map { $0 <= 50 ? "\($0).circle" : "timer" } ?? kind.symbol }
+
+  /// Nothing to do yet.
+  var isEmpty: Bool { value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   /// The address, with https:// when the user typed none.
   var url: URL? {

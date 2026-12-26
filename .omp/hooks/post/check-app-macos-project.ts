@@ -295,7 +295,10 @@ function checkMainWindow(project: Project): string[] {
       );
     }
   }
-  const owners = sources.filter(({ code }) => /\bNSWindow\s*\(/.test(code));
+  // The window may be a subclass declared in the app.
+  const windowTypes = ["NSWindow", ...sources.flatMap(({ code }) => [...code.matchAll(/\bclass\s+(\w+)\s*:\s*NSWindow\b/g)].map((match) => match[1]))];
+  const creation = new RegExp(`\\b(?:${windowTypes.join("|")})\\s*\\(`);
+  const owners = sources.filter(({ code }) => creation.test(code));
   if (owners.length === 0) {
     issues.push(
       `${MACOS_DIR}/${app.name}: LSUIElement is set but no source creates an NSWindow — the menu bar item has no main window to open; ` +

@@ -55,27 +55,27 @@ final class MacRunner {
 
   // MARK: Running
 
-  /// Starts the steps in order; `report` gets a sentence for each that failed, on the main thread.
-  static func run(_ steps: [MacStep], report: @escaping (String) -> Void) {
+  /// Starts one step; `report` gets a sentence when it failed, on the main thread.
+  static func run(_ step: MacStep, report: @escaping (String) -> Void) {
     func fail(_ text: String) { DispatchQueue.main.async { report(text) } }
-    for step in steps {
-      switch step.kind {
-      case .app:
-        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: step.value), configuration: .init()) { _, error in
-          if let error { fail("\(step.title) 실패: \(error.localizedDescription)") }
-        }
-      case .quit:
-        guard let id = Bundle(path: step.value)?.bundleIdentifier else { fail("\(step.title) 실패: 앱을 찾을 수 없습니다."); continue }
-        NSRunningApplication.runningApplications(withBundleIdentifier: id).forEach { $0.terminate() }
-      case .file:
-        if !NSWorkspace.shared.open(URL(fileURLWithPath: step.value)) { fail("\(step.title)을(를) 열지 못했습니다.") }
-      case .url:
-        guard let url = step.url, NSWorkspace.shared.open(url) else { fail("주소를 열지 못했습니다: \(step.value)"); continue }
-      case .shortcut:
-        let process = shortcuts(["run", step.value])
-        process.terminationHandler = { if $0.terminationStatus != 0 { fail("단축어 \(step.value)을(를) 실행하지 못했습니다.") } }
-        do { try process.run() } catch { fail("단축어를 실행하지 못했습니다: \(error.localizedDescription)") }
+    switch step.kind {
+    case .app:
+      NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: step.value), configuration: .init()) { _, error in
+        if let error { fail("\(step.title)을(를) 열지 못했습니다: \(error.localizedDescription)") }
       }
+    case .quit:
+      guard let id = Bundle(path: step.value)?.bundleIdentifier else { return fail("\(step.name) 앱을 찾을 수 없습니다.") }
+      NSRunningApplication.runningApplications(withBundleIdentifier: id).forEach { $0.terminate() }
+    case .file:
+      if !NSWorkspace.shared.open(URL(fileURLWithPath: step.value)) { fail("\(step.title)을(를) 열지 못했습니다.") }
+    case .url:
+      guard let url = step.url, NSWorkspace.shared.open(url) else { return fail("주소를 열지 못했습니다: \(step.value)") }
+    case .shortcut:
+      let process = shortcuts(["run", step.value])
+      process.terminationHandler = { if $0.terminationStatus != 0 { fail("단축어 \(step.value)을(를) 실행하지 못했습니다.") } }
+      do { try process.run() } catch { fail("단축어를 실행하지 못했습니다: \(error.localizedDescription)") }
+    case .text, .timer:
+      break  // `DeckController` does these.
     }
   }
 

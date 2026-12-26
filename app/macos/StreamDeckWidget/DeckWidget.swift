@@ -130,6 +130,7 @@ struct DeckWidgetView: View {
     .padding(4)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.fill.secondary))
+    .overlay(alignment: .topTrailing) { pendingDot(control).padding(5) }
     .accessibilityElement()
     .accessibilityLabel(describe(control))
   }
@@ -150,6 +151,7 @@ struct DeckWidgetView: View {
       .frame(width: diameter * 0.6, height: diameter * 0.6)
       .frame(width: diameter, height: diameter)
       .background(Circle().fill(.fill.secondary))
+      .overlay(alignment: .topTrailing) { pendingDot(control) }
       .accessibilityElement()
       .accessibilityLabel(describe(control))
   }
@@ -169,8 +171,13 @@ struct DeckWidgetView: View {
     }
   }
 
+  /// Chosen in the app, not on the keypad yet: the key still does something else.
+  @ViewBuilder private func pendingDot(_ control: ControlID) -> some View {
+    if entry.config.isUnsaved(page, control) { Circle().fill(.orange).frame(width: 5, height: 5) }
+  }
+
   private func describe(_ control: ControlID) -> String {
-    "\(control.label), \(entry.config[page, control]?.shownTitle ?? "정하지 않음")"
+    "\(control.label), \(entry.config[page, control]?.shownTitle ?? "정하지 않음")" + (entry.config.isUnsaved(page, control) ? ", 저장 안 됨" : "")
   }
 }
 

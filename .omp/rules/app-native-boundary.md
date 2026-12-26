@@ -15,7 +15,7 @@ alwaysApply: false
 | Layer | Path | Holds |
 |---|---|---|
 | Shared | `app/macos/Shared/` | `DeckModel` (controls, actions, three pages, what is stored), `KeyStroke` (HID key codes), `MacStep` (what the Mac does), `DeckPreset` (suggested pages), `SystemShortcut` (macOS shortcuts as set on this Mac) and `SharedStore` (files in the App Group), compiled into the app and the widget |
-| Core | `app/macos/StreamDeck-macOS/Core/` | `KeypadPackets` (action → reports), `KeypadUSB` (the configuration interface), `MacRunner` (reserved shortcuts, opening things), `DeckController` (state, saving) |
+| Core | `app/macos/StreamDeck-macOS/Core/` | `KeypadPackets` (action → reports), `KeypadUSB` (the configuration interface), `MacRunner` (reserved shortcuts, opening things), `Countdown` (the timer), `DeckController` (state, saving) |
 | UI | `app/macos/StreamDeck-macOS/UI/`, `AppDelegate.swift`, `Updater.swift` | the window, the menu bar item and Sparkle (`rule://release`) |
 | Widget | `app/macos/StreamDeckWidget/` | the WidgetKit extension: the key map, page by page |
 | Core tests | `app/macos/CoreTests/` | the Swift Testing suite and the icon and snapshot tools |
@@ -30,6 +30,9 @@ alwaysApply: false
 - **What only the Mac can do goes through a reserved shortcut.** The keypad stores
   `Slot.signal`, `MacRunner` registers exactly the used ones with
   `RegisterEventHotKey`, and macOS reports only those. No permission is involved.
+- **One undo.** Text boxes share the window's undo manager with the key map. A box
+  that keeps its own steps (`TextEditor`) ends up showing another text than the key
+  copies: use `PhraseEditor`, and let `DeckController` take typing as one step.
 - **Usages end at 0x65.** The Bluetooth report descriptor allows no higher key, so
   F13 and above cannot be sent; a test holds every storable key to it.
 - **One writer.** `IOKit` and `IOUSBHost` are imported only under `Core/`.

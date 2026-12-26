@@ -27,6 +27,17 @@ struct SharedStore {
     try JSONEncoder().encode(value).write(to: directory.appendingPathComponent(name), options: .atomic)
   }
 
+  func exists(_ name: String) -> Bool {
+    FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path)
+  }
+
+  /// Renames a file nobody can read, so the next write does not destroy it.
+  func setAside(_ name: String) throws -> URL {
+    let kept = directory.appendingPathComponent("unreadable-\(Int(Date().timeIntervalSince1970))-\(name)")
+    try FileManager.default.moveItem(at: directory.appendingPathComponent(name), to: kept)
+    return kept
+  }
+
   func read<Value: Decodable>(_ type: Value.Type, from name: String) -> Value? {
     guard let data = try? Data(contentsOf: directory.appendingPathComponent(name)) else { return nil }
     return try? JSONDecoder().decode(type, from: data)

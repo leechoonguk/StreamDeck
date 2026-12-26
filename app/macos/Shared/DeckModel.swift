@@ -113,8 +113,14 @@ enum KeypadAction: Codable, Equatable {
     case .keys: return "command"
     case .media(let key): return key.symbol
     case .mouse(let action): return action.symbol
-    case .mac(let steps): return steps.count == 1 ? steps[0].kind.symbol : "square.stack.3d.up.fill"
+    case .mac(let steps): return steps.count == 1 ? steps[0].symbol : "square.stack.3d.up.fill"
     }
+  }
+
+  /// Something for the Mac to do was chosen but not said what: an app, an address, a text.
+  var isIncomplete: Bool {
+    guard case .mac(let steps) = self else { return false }
+    return steps.contains(where: \.isEmpty)
   }
 
   /// The app whose icon stands for this action.
@@ -153,7 +159,7 @@ struct KeyBinding: Codable, Equatable {
 struct DeckConfig: Codable, Equatable {
   static let pageCount = 3
 
-  struct Slot: Hashable {
+  struct Slot: Hashable, Codable {
     let page: Int
     let control: ControlID
 
@@ -184,6 +190,8 @@ struct DeckConfig: Codable, Equatable {
 
   private var bindings = Array(repeating: [String: KeyBinding](), count: pageCount)
   private var written = Array(repeating: [String: KeypadAction](), count: pageCount)
+  /// Controls to write again although the action did not change: the user asked, or a save broke off.
+  private var rewrite: Set<Slot>?
 
   init() {}
 
@@ -195,8 +203,9 @@ struct DeckConfig: Codable, Equatable {
   /// What was last stored on the keypad, nil when this app never wrote it.
   func stored(_ slot: Slot) -> KeypadAction? { written[slot.page][slot.control.rawValue] }
 
-  mutating func markStored(_ slot: Slot, _ action: KeypadAction?) {
-    written[slot.page][slot.control.rawValue] = action.map(slot.held)
+  mutating func markStored(_ slot: Slot, _ action: KeypadAction) {
+    written[slot.page][slot.control.rawValue] = slot.held(action)
+    rewrite?.remove(slot)
   }
 
   /// The controls the Mac acts on, with what it does.
@@ -207,15 +216,28 @@ struct DeckConfig: Codable, Equatable {
   }
 
   func isPending(_ page: Int, _ control: ControlID) -> Bool {
-    guard let action = self[page, control]?.action else { return false }
+    guard let action = self[page, control]?.action, !action.isIncomplete else { return false }
     let slot = Slot(page: page, control: control)
-    return slot.held(action) != stored(slot)
+    return slot.held(action) != stored(slot) || rewrite?.contains(slot) == true
+  }
+
+  mutating func writeAgain(_ slot: Slot) { rewrite = (rewrite ?? []).union([slot]) }
+
+  /// The setting the keypad came with is gone here.
+  func isOverwritten(_ slot: Slot) -> Bool { stored(slot) != nil || rewrite?.contains(slot) == true }
+
+  /// The keypad does something else than what is shown.
+  func isUnsaved(_ page: Int, _ control: ControlID) -> Bool {
+    isPending(page, control) || self[page, control]?.action.isIncomplete == true
   }
 
   func hasPending(page: Int) -> Bool { ControlID.allCases.contains { isPending(page, $0) } }
 
   /// Nothing was ever chosen here.
   var isUntouched: Bool { bindings.allSatisfy(\.isEmpty) }
+
+  /// Controls whose action has nothing to act on yet; a save leaves them out.
+  var incomplete: [Slot] { Slot.all.filter { self[$0.page, $0.control]?.action.isIncomplete == true } }
 
   /// Everything the next save has to write.
   var pending: [Slot] {
@@ -233,15 +255,14 @@ struct DeckConfig: Codable, Equatable {
     self[page, second] = moved(one, leaving: Slot(page: page, control: second))
   }
 
-  /// Takes the choices of an earlier map; what the keypad holds stays as it is.
-  mutating func restoreChoices(of earlier: DeckConfig) { bindings = earlier.bindings }
+  /// Takes back what these controls did in an earlier map. What the keypad
+  /// holds stays as it is, and so does everything chosen for other controls.
+  mutating func restore(_ slots: [Slot], from earlier: DeckConfig) {
+    for slot in slots { self[slot.page, slot.control] = earlier[slot.page, slot.control] }
+  }
 
-  /// Whether the maps differ in more than names, which are undone while typing.
-  func differs(from other: DeckConfig) -> Bool {
-    func unnamed(_ config: DeckConfig) -> [[String: KeyBinding]] {
-      config.bindings.map { $0.mapValues { KeyBinding(symbol: $0.symbol, action: $0.action) } }
-    }
-    return unnamed(self) != unnamed(other)
+  func changedSlots(from other: DeckConfig) -> [Slot] {
+    Slot.all.filter { self[$0.page, $0.control] != other[$0.page, $0.control] }
   }
 
   /// Every control of the pages sends nothing, also those this app never wrote.

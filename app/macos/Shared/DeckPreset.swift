@@ -33,6 +33,14 @@ struct DeckPreset: Identifiable {
     KeyBinding(title: title, symbol: symbol, action: .mac([MacStep(kind: .url, value: address)]))
   }
 
+  private static func text(_ title: String, _ symbol: String, _ text: String) -> KeyBinding {
+    KeyBinding(title: title, symbol: symbol, action: .mac([MacStep(kind: .text, value: text)]))
+  }
+
+  private static func timer(_ minutes: Int) -> KeyBinding {
+    KeyBinding(action: .mac([MacStep(kind: .timer, value: "\(minutes)")]))
+  }
+
   private static let volume = [MediaKey.volumeDown, .mute, .volumeUp].map { KeyBinding(action: .media($0)) }
   /// These work in Safari, Chrome, VS Code and Xcode alike.
   private static let tabs = (previous: key("이전 탭", "chevron.left.square", "⇧⌘["), next: key("다음 탭", "chevron.right.square", "⇧⌘]"))
@@ -57,6 +65,12 @@ struct DeckPreset: Identifiable {
         key("전체 화면", "arrow.up.left.and.arrow.down.right", "⌃⌘F"), key("최소화", "minus.square", "⌘M"), key("앱 가리기", "eye.slash", "⌘H"),
         key("강제 종료", "exclamationmark.octagon", "⌥⌘⎋"), key("설정", "gearshape", "⌘,"),
         app("/System/Applications/System Settings.app", "시스템 설정"),
+      ]),
+      DeckPreset("집중과 문구", "타이머는 같은 키를 다시 누르면 취소됩니다. 문구는 복사되니 원하는 곳에 붙여넣으세요.", volume + [
+        key("실행 취소", "arrow.uturn.backward", "⌘Z"), key("붙여넣기", "clipboard", "⌘V"), key("다시 실행", "arrow.uturn.forward", "⇧⌘Z"),
+        timer(5), timer(25), timer(50),
+        text("확인", "checkmark.circle", "확인했습니다. 감사합니다."), text("알겠습니다", "hand.thumbsup", "네, 알겠습니다."), text("나중에", "arrowshape.turn.up.left", "확인하고 다시 연락드리겠습니다."),
+        app("/System/Applications/Notes.app", "메모"), app("/System/Applications/Calendar.app", "캘린더"), key("화면 잠금", "lock.fill", "⌃⌘Q"),
       ]),
       DeckPreset("웹 서핑", "Safari나 Chrome이 맨 앞에 있을 때 동작합니다. 아래 노브로 탭을 넘깁니다.", volume + [
         tabs.previous, key("새 탭", "plus.square", "⌘T"), tabs.next,

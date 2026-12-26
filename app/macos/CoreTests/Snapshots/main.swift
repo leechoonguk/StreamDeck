@@ -13,7 +13,9 @@ guard CommandLine.arguments.count == 2 else {
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
 
-var entry = DeckEntry(date: Date(), config: .example)
+var saved = DeckConfig.example
+for slot in saved.pending { saved.markStored(slot, saved[slot.page, slot.control]!.action) }
+var entry = DeckEntry(date: Date(), config: saved)
 for path in ControlID.allCases.compactMap({ DeckConfig.example[0, $0]?.iconPath }) {
   entry.icons[path] = DeckController.iconPNG(path).flatMap(NSImage.init(data:))
 }

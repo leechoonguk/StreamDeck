@@ -14,10 +14,11 @@ struct DeckApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
   private let deck = DeckController()
   private let updater = Updater()
+  private let notices = NoticePanel()
   private var statusItem: NSStatusItem?
 
   private lazy var window: NSWindow = {
-    let window = NSWindow(
+    let window = DeckWindow(
       contentRect: NSRect(origin: .zero, size: DeckView.size),
       styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     window.title = "스트림덱"
@@ -31,14 +32,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
   }()
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     item.button?.image = NSImage(systemSymbolName: "square.grid.3x3.fill", accessibilityDescription: "스트림덱")
     let menu = NSMenu()
     menu.delegate = self
     item.menu = menu
     statusItem = item
+    item.button?.imagePosition = .imageLeading
+    item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+    deck.onNotice = { [notices] in notices.show($0) }
+    deck.closeAlarm = { [notices] in notices.closeAlarm() }
+    notices.onAlarmClosed = { [deck] in deck.alarmClosed() }
+    deck.onCountdown = { [weak item] in item?.button?.title = $0.map { " " + $0 } ?? "" }
     updater.onStatus = { [deck] in deck.update = $0 }
     deck.checkForUpdates = { [updater] in updater.check() }
+    deck.resumeTimer()
     updater.start()
     showWindow()
   }
@@ -47,6 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     menu.removeAllItems()
     menu.addItem(withTitle: deck.connected ? "키패드가 USB로 연결됨" : "키패드 USB 연결 안 됨", action: nil, keyEquivalent: "")
     menu.addItem(.separator())
+    if let left = deck.countdown.remaining(at: Date()) {
+      menu.addItem(withTitle: "타이머 취소 (\(left) 남음)", action: #selector(stopTimer), keyEquivalent: "").target = self
+    }
     menu.addItem(withTitle: "스트림덱 열기…", action: #selector(showWindow), keyEquivalent: "").target = self
     let login = menu.addItem(withTitle: "로그인 시 열기", action: #selector(toggleLogin), keyEquivalent: "")
     login.target = self
@@ -59,6 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
   }
 
   @objc private func toggleLogin() { deck.setOpensAtLogin(!LoginItem.isOn) }
+
+  @objc private func stopTimer() { deck.stopTimer() }
 
   @objc private func checkForUpdates() { updater.check() }
 
