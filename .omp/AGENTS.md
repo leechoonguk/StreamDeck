@@ -31,7 +31,7 @@ StreamDeck.app                the one build product, git-ignored
 docs/                         the README's pictures (`make snapshots`)
 app/macos/
   StreamDeck.xcodeproj        targets, signing, App Group (rule://app-macos-project)
-  Shared/                     DeckModel, KeyStroke, MacStep, SharedStore — compiled into the app and the widget
+  Shared/                     DeckModel, KeyStroke, MacStep, DeckPreset, SystemShortcut, SharedStore — compiled into the app and the widget
   StreamDeck-macOS/Core/      KeypadPackets, KeypadUSB, MacRunner, DeckController
   StreamDeck-macOS/UI/        DeckView, ControlEditor, StrokeEditor, MacStepsEditor
   StreamDeckWidget/           the WidgetKit extension

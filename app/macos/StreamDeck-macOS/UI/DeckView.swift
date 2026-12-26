@@ -5,12 +5,8 @@ import SwiftUI
 struct DeckView: View {
   @ObservedObject var deck: DeckController
   @State private var confirming = false
-  @State private var replacement: Replacement?
-
-  /// A change that replaces whole pages of the map.
-  private enum Replacement {
-    case suggestion, clearPage, clearAll
-  }
+  @State private var preset: DeckPreset?
+  @State private var clearing = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -42,14 +38,6 @@ struct DeckView: View {
           ForEach(0..<DeckConfig.pageCount, id: \.self) { Text("\($0 + 1)").tag($0) }
         }
         .pickerStyle(.segmented).labelsHidden().fixedSize()
-        Menu("배치", systemImage: "ellipsis.circle") {
-          Button("추천 배치로 채우기…") { replacement = .suggestion }
-          Divider()
-          Button("이 페이지 모두 지우기…") { replacement = .clearPage }
-          Button("세 페이지 모두 지우기…") { replacement = .clearAll }
-        }
-        .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        .disabled(deck.saving)
       }
       HStack {
         knob(0)
@@ -61,36 +49,33 @@ struct DeckView: View {
           GridRow { ForEach(ControlID.keys[row * 3..<row * 3 + 3]) { key($0) } }
         }
       }
-      if deck.config.isEmpty(page: deck.page) {
-        Button("추천 배치로 채우기") { deck.config.fillWithSuggestion(page: deck.page) }
+      HStack {
+        Menu("추천 배치") {
+          ForEach(DeckPreset.all) { choice in Button(choice.name + "…") { preset = choice } }
+        }
+        .fixedSize()
+        Button("모두 지우기…") { clearing = true }
       }
+      .disabled(deck.saving)
       Spacer(minLength: 0)
       saveBar
     }
     .padding(20)
     .confirmationDialog(
-      replacementTitle, isPresented: Binding(get: { replacement != nil }, set: { if !$0 { replacement = nil } }), presenting: replacement
-    ) { change in
-      Button(change == .suggestion ? "채우기" : "모두 지우기", role: change == .suggestion ? nil : .destructive) { apply(change) }
+      "페이지 \(deck.page + 1)을 '\(preset?.name ?? "")' 배치로 바꿀까요?",
+      isPresented: Binding(get: { preset != nil }, set: { if !$0 { preset = nil } }), presenting: preset
+    ) { preset in
+      Button("채우기") { deck.config.fill(page: deck.page, with: preset) }
       Button("취소", role: .cancel) {}
-    } message: { change in
-      Text((change == .suggestion ? "이 페이지에 정해 둔 키가 추천 배치로 바뀝니다." : "키와 노브가 모두 '없음'이 됩니다.") + " 키패드에는 저장을 눌러야 반영됩니다.")
+    } message: { preset in
+      Text((preset.note.isEmpty ? "" : preset.note + "\n") + "이 페이지에 정해 둔 키가 바뀝니다. 키패드에는 저장을 눌러야 반영됩니다.")
     }
-  }
-
-  private var replacementTitle: String {
-    switch replacement {
-    case .clearAll: return "세 페이지를 모두 지울까요?"
-    case .clearPage: return "페이지 \(deck.page + 1)을 모두 지울까요?"
-    default: return "페이지 \(deck.page + 1)을 추천 배치로 바꿀까요?"
-    }
-  }
-
-  private func apply(_ change: Replacement) {
-    switch change {
-    case .suggestion: deck.config.fillWithSuggestion(page: deck.page)
-    case .clearPage: deck.config.clear(pages: deck.page..<deck.page + 1)
-    case .clearAll: deck.config.clear(pages: 0..<DeckConfig.pageCount)
+    .confirmationDialog("어디를 지울까요?", isPresented: $clearing) {
+      Button("페이지 \(deck.page + 1)만 지우기", role: .destructive) { deck.config.clear(pages: deck.page..<deck.page + 1) }
+      Button("세 페이지 모두 지우기", role: .destructive) { deck.config.clear(pages: 0..<DeckConfig.pageCount) }
+      Button("취소", role: .cancel) {}
+    } message: {
+      Text("키와 노브가 모두 '없음'이 됩니다. 키패드에는 저장을 눌러야 반영됩니다.")
     }
   }
 

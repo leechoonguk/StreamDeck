@@ -29,7 +29,7 @@ struct DeckConfigTests {
     let store = SharedStore(
       directory: FileManager.default.temporaryDirectory.appendingPathComponent("streamdeck-test-\(UUID().uuidString)"))
     defer { try? FileManager.default.removeItem(at: store.directory) }
-    var config = DeckConfig.suggested
+    var config = DeckConfig.example
     config[2, .knob1Left] = KeyBinding(action: .mouse(.wheelUp))
     config.markStored(DeckConfig.Slot(page: 0, control: .key1), .off)
     try store.write(config, as: SharedStore.mapFile)
@@ -71,12 +71,30 @@ struct DeckConfigTests {
 
   @Test func clearingAPageTurnsEveryControlOff() {
     var config = DeckConfig()
-    config.fillWithSuggestion(page: 0)
+    config.fill(page: 0, with: .basic)
     config.clear(pages: 1..<2)
-    #expect(!config.isEmpty(page: 0) && config.isEmpty(page: 1))
+    #expect(config[0, .key1] == DeckPreset.basic.bindings[.key1])
+    #expect(ControlID.allCases.allSatisfy { config[1, $0]?.action == .off })
     #expect(config.pending.filter { $0.page == 1 }.count == ControlID.allCases.count)
     #expect(config.pending.allSatisfy { $0.page != 2 })
     config.clear(pages: 0..<DeckConfig.pageCount)
     #expect(config.pending.count == 45 && config.macSteps.isEmpty)
+  }
+
+  /// Building the presets traps on a shortcut that cannot be read.
+  @Test func everyPresetFillsAPage() {
+    #expect(Set(DeckPreset.all.map(\.name)).count == DeckPreset.all.count)
+    for preset in DeckPreset.all { #expect(preset.bindings.count == ControlID.allCases.count) }
+    for key in KeyStroke.keys { #expect(KeyStroke("⌃⌥⇧⌘" + key.name) == KeyStroke(modifiers: 15, usage: key.usage)) }
+    #expect(SystemShortcut.allCases.allSatisfy { KeyStroke($0.standard) != nil })
+  }
+
+  /// An entry as macOS stores it: Mission Control moved to ⌃⇥.
+  @Test func aChangedSystemShortcutIsRead() {
+    func entry(_ enabled: Bool) -> [String: Any] {
+      ["enabled": enabled, "value": ["parameters": [65535, 48, 262_144], "type": "standard"]]
+    }
+    #expect(SystemShortcut.stroke(from: entry(true)) == KeyStroke("⌃⇥"))
+    #expect(SystemShortcut.stroke(from: entry(false)) == nil)
   }
 }

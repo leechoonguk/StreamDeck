@@ -13,8 +13,8 @@ guard CommandLine.arguments.count == 2 else {
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
 
-var entry = DeckEntry(date: Date(), config: .suggested)
-for path in ControlID.allCases.compactMap({ DeckConfig.suggested[0, $0]?.iconPath }) {
+var entry = DeckEntry(date: Date(), config: .example)
+for path in ControlID.allCases.compactMap({ DeckConfig.example[0, $0]?.iconPath }) {
   entry.icons[path] = DeckController.iconPNG(path).flatMap(NSImage.init(data:))
 }
 
@@ -48,7 +48,7 @@ try MainActor.assumeIsolated {
   app.setActivationPolicy(.prohibited)
   app.appearance = NSAppearance(named: .darkAqua)
   let deck = DeckController(live: false)
-  deck.config = .suggested
+  deck.config = .example
   deck.selected = .key4
   let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 520), styleMask: [.titled], backing: .buffered, defer: false)
   let host = NSHostingView(rootView: DeckView(deck: deck).background(Color(nsColor: .windowBackgroundColor)))

@@ -215,43 +215,21 @@ struct DeckConfig: Codable, Equatable {
     Slot.all.filter { isPending($0.page, $0.control) }
   }
 
-  /// Nothing on the page does anything.
-  func isEmpty(page: Int) -> Bool { bindings[page].values.allSatisfy { $0.action == .off } }
-
   /// Every control of the pages sends nothing, also those this app never wrote.
   mutating func clear(pages: Range<Int>) {
     for slot in Slot.all where pages.contains(slot.page) { self[slot.page, slot.control] = KeyBinding(action: .off) }
   }
 
-  mutating func fillWithSuggestion(page: Int) { bindings[page] = Self.suggested.bindings[0] }
+  mutating func fill(page: Int, with preset: DeckPreset) {
+    for (control, binding) in preset.bindings { self[page, control] = binding }
+  }
 
-  /// A first page to start from; also the widget gallery and the README's pictures.
-  static let suggested: DeckConfig = {
+  /// For the widget gallery and the README's pictures.
+  static var example: DeckConfig {
     var config = DeckConfig()
-    func set(_ control: ControlID, _ action: KeypadAction, _ title: String = "", _ symbol: String = "") {
-      config[0, control] = KeyBinding(title: title, symbol: symbol, action: action)
-    }
-    func stroke(_ modifiers: UInt8, _ key: String) -> KeypadAction {
-      .keys([KeyStroke(modifiers: modifiers, usage: KeyStroke.keys.first { $0.name == key }!.usage)])
-    }
-    set(.knob1Left, .media(.volumeDown))
-    set(.knob1Press, .media(.mute))
-    set(.knob1Right, .media(.volumeUp))
-    // Arrow keys: video players skip a few seconds for each step of the knob.
-    set(.knob2Left, stroke(0, "←"), "되감기", "gobackward")
-    set(.knob2Press, .media(.playPause))
-    set(.knob2Right, stroke(0, "→"), "빨리감기", "goforward")
-    set(.key1, stroke(KeyStroke.command, "C"), "복사", "doc.on.doc")
-    set(.key2, stroke(KeyStroke.command, "V"), "붙여넣기", "clipboard")
-    set(.key3, stroke(KeyStroke.shift | KeyStroke.command, "4"), "캡처", "camera.viewfinder")
-    set(.key4, .mac([MacStep(kind: .app, value: "/Applications/Safari.app")]))
-    set(.key5, .mac([MacStep(kind: .app, value: "/System/Library/CoreServices/Finder.app")]))
-    set(.key6, .mac([MacStep(kind: .app, value: "/System/Applications/Notes.app")]), "메모")
-    set(.key7, stroke(KeyStroke.command, "Space"), "검색", "magnifyingglass")
-    set(.key8, stroke(KeyStroke.control, "↑"), "모든 윈도우", "macwindow.on.rectangle")
-    set(.key9, stroke(KeyStroke.control | KeyStroke.command, "Q"), "화면 잠금", "lock.fill")
+    config.fill(page: 0, with: .basic)
     return config
-  }()
+  }
 }
 
 /// The page the widget shows. The keypad does not tell which page it is on.

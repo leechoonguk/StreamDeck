@@ -14,6 +14,18 @@ struct KeyStroke: Codable, Equatable {
     return prefix + (Self.keys.first { $0.usage == usage }?.name ?? "?")
   }
 
+  init(modifiers: UInt8 = 0, usage: UInt8) {
+    self.modifiers = modifiers
+    self.usage = usage
+  }
+
+  /// Reads what `label` writes, such as "⇧⌘4".
+  init?(_ label: String) {
+    let modifiers = label.prefix { character in Self.marks.contains { $0.mark == String(character) } }
+    guard let key = Self.keys.first(where: { $0.name == label.dropFirst(modifiers.count) }) else { return nil }
+    self.init(modifiers: Self.marks.reduce(0) { modifiers.contains($1.mark) ? $0 | $1.bit : $0 }, usage: key.usage)
+  }
+
   struct Key {
     let name: String
     let usage: UInt8

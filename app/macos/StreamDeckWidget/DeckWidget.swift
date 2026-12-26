@@ -11,7 +11,7 @@ struct DeckEntry: TimelineEntry {
 }
 
 struct DeckProvider: TimelineProvider {
-  func placeholder(in context: Context) -> DeckEntry { DeckEntry(date: Date(), config: .suggested) }
+  func placeholder(in context: Context) -> DeckEntry { DeckEntry(date: Date(), config: .example) }
   func getSnapshot(in context: Context, completion: @escaping (DeckEntry) -> Void) {
     completion(context.isPreview ? placeholder(in: context) : current())
   }
