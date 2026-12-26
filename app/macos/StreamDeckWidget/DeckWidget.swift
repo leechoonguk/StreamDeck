@@ -32,8 +32,9 @@ struct DeckProvider: TimelineProvider {
   }
 }
 
-/// A cheat sheet of the keypad on the desktop: what each key does, page by
-/// page. Small: the nine keys. Medium: knobs beside keys. Large: with names.
+/// A cheat sheet of the keypad on the desktop: what each control of the page in
+/// use does. Small: the nine keys. Medium: knobs beside keys. Large: with the
+/// shortcuts behind the names.
 struct DeckWidgetView: View {
   @Environment(\.widgetFamily) private var hostFamily
   let entry: DeckEntry
@@ -46,22 +47,29 @@ struct DeckWidgetView: View {
     Group {
       switch family ?? hostFamily {
       case .systemSmall:
-        VStack(spacing: 8) {
-          keyGrid(titles: false, spacing: 6)
-          pages(height: 18)
+        VStack(spacing: 6) {
+          keyGrid(large: false, spacing: 5)
+          pages(height: 15)
         }
       case .systemMedium:
-        HStack(spacing: 16) {
-          keyGrid(titles: false, spacing: 8)
-          Divider()
-          knobs(width: 112)
+        HStack(spacing: 12) {
+          keyGrid(large: false, spacing: 6)
+          VStack(spacing: 0) {
+            knob(0, large: false)
+            Spacer(minLength: 0)
+            pages(height: 16)
+            Spacer(minLength: 0)
+            knob(1, large: false)
+          }
+          .frame(width: 112)
         }
       default:
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
           header
-          HStack(spacing: 14) {
-            keyGrid(titles: true, spacing: 8)
-            knobs(width: 112)
+          keyGrid(large: true, spacing: 8)
+          HStack(spacing: 8) {
+            knob(0, large: true)
+            knob(1, large: true)
           }
         }
       }
@@ -74,7 +82,7 @@ struct DeckWidgetView: View {
     HStack {
       Label("스트림덱", systemImage: "square.grid.3x3.fill").font(.headline).widgetAccentable()
       Spacer()
-      Text("페이지 \(page + 1)").font(.caption2).foregroundStyle(.secondary)
+      pages(height: 20).frame(width: 120)
     }
   }
 
@@ -97,63 +105,56 @@ struct DeckWidgetView: View {
     }
   }
 
-  /// The upper and the lower knob with the pages between them.
-  private func knobs(width: CGFloat) -> some View {
-    VStack(spacing: 0) {
-      knob(0)
-      Spacer(minLength: 0)
-      pages(height: 22)
-      Spacer(minLength: 0)
-      knob(1)
-    }
-    .frame(width: width)
-  }
-
-  private func keyGrid(titles: Bool, spacing: CGFloat) -> some View {
+  private func keyGrid(large: Bool, spacing: CGFloat) -> some View {
     Grid(horizontalSpacing: spacing, verticalSpacing: spacing) {
       ForEach(0..<3, id: \.self) { row in
         GridRow {
-          ForEach(ControlID.keys[row * 3..<row * 3 + 3]) { key($0, title: titles) }
+          ForEach(ControlID.keys[row * 3..<row * 3 + 3]) { key($0, large: large) }
         }
       }
     }
   }
 
-  private func key(_ control: ControlID, title: Bool) -> some View {
+  private func key(_ control: ControlID, large: Bool) -> some View {
     let binding = entry.config[page, control]
-    return VStack(spacing: 4) {
-      icon(binding, font: title ? 22 : 17).frame(width: title ? 32 : 24, height: title ? 32 : 24)
-      if title {
-        Text(binding?.shownTitle ?? " ").font(.caption2).lineLimit(1).foregroundStyle(.secondary)
+    return VStack(spacing: large ? 3 : 1) {
+      icon(binding, font: large ? 20 : 14).frame(width: large ? 28 : 18, height: large ? 28 : 18)
+      Text(binding?.shownTitle ?? " ")
+        .font(.system(size: large ? 11 : 9, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
+      if large, let shortcut = binding?.shortcut {
+        Text(shortcut).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
       }
     }
-    .padding(4)
+    .padding(.horizontal, 2)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.fill.secondary))
-    .overlay(alignment: .topTrailing) { pendingDot(control).padding(5) }
+    .background(RoundedRectangle(cornerRadius: large ? 10 : 8, style: .continuous).fill(.fill.secondary))
+    .overlay(alignment: .topTrailing) { pendingDot(control).padding(large ? 5 : 3) }
     .accessibilityElement()
     .accessibilityLabel(describe(control))
   }
 
-  /// Turn left, press, turn right.
-  private func knob(_ index: Int) -> some View {
-    let controls = ControlID.knobs[index]
-    return HStack(spacing: 6) {
-      knobPart(controls[0], diameter: 28)
-      knobPart(controls[1], diameter: 44)
-      knobPart(controls[2], diameter: 28)
+  /// Turn left, press, turn right: a line each, as a name does not fit on a knob.
+  private func knob(_ index: Int, large: Bool) -> some View {
+    VStack(spacing: large ? 5 : 2) {
+      ForEach(Array(zip(ControlID.knobs[index], ["arrow.counterclockwise", "circle.fill", "arrow.clockwise"])), id: \.0) { control, turn in
+        let binding = entry.config[page, control]
+        HStack(spacing: 5) {
+          Image(systemName: turn).font(.system(size: turn == "circle.fill" ? 5 : 8, weight: .semibold))
+            .foregroundStyle(.secondary).frame(width: 10)
+          icon(binding, font: large ? 12 : 10).frame(width: 16, height: large ? 16 : 14)
+          Text(binding?.shownTitle ?? " ").font(.system(size: large ? 11 : 10, weight: .medium)).lineLimit(1)
+          Spacer(minLength: 0)
+          if large, let shortcut = binding?.shortcut {
+            Text(shortcut).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+          }
+          pendingDot(control)
+        }
+        .accessibilityElement()
+        .accessibilityLabel(describe(control))
+      }
     }
-  }
-
-  private func knobPart(_ control: ControlID, diameter: CGFloat) -> some View {
-    let binding = entry.config[page, control]
-    return icon(binding, font: diameter * 0.38)
-      .frame(width: diameter * 0.6, height: diameter * 0.6)
-      .frame(width: diameter, height: diameter)
-      .background(Circle().fill(.fill.secondary))
-      .overlay(alignment: .topTrailing) { pendingDot(control) }
-      .accessibilityElement()
-      .accessibilityLabel(describe(control))
+    .padding(.horizontal, 6).padding(.vertical, large ? 7 : 4)
+    .background(RoundedRectangle(cornerRadius: large ? 10 : 8, style: .continuous).fill(.fill.secondary))
   }
 
   @ViewBuilder private func icon(_ binding: KeyBinding?, font: CGFloat) -> some View {
@@ -185,7 +186,7 @@ struct DeckWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "DeckWidget", provider: DeckProvider()) { DeckWidgetView(entry: $0) }
       .configurationDisplayName("스트림덱")
-      .description("매크로 키패드에 저장한 키 배치를 페이지별로 보여 줍니다.")
+      .description("지금 쓰는 페이지의 키와 노브가 하는 일을 보여 줍니다.")
       .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
   }
 }

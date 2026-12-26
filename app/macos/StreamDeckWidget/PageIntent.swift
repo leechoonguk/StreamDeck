@@ -12,7 +12,7 @@ struct PageIntent: AppIntent {
 
   func perform() async throws -> some IntentResult {
     guard (0..<DeckConfig.pageCount).contains(page) else { return .result() }
-    try SharedStore()?.write(WidgetPage(page: page), as: SharedStore.widgetPageFile)
+    _ = try SharedStore()?.turnWidget(to: page)
     return .result()
   }
 }

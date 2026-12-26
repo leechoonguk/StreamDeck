@@ -40,6 +40,10 @@ alwaysApply: false
   overwritten setting is gone. A control without a binding is never written, the
   first overwrite is confirmed, and `KeypadUSB` refuses another report format.
 - **The widget runs nothing.** It is sandboxed and shows the map.
+- **The page in use is known only from a signal.** The keypad does not report its page;
+  a press of a Mac action tells it, and the widget turns there. Shortcuts and media keys do not.
+  Measured over USB: changing the page brought no report of its own, the configuration
+  interface has no IN endpoint, and it refuses GET_REPORT. Not measured over Bluetooth.
 - **App and widget share files, not defaults.** cfprefsd refuses a
   `UserDefaults(suiteName:)` shared with a sandboxed process, silently.
 - **Protocol extensions only default declared requirements.** A method that exists

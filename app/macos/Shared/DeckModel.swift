@@ -148,6 +148,11 @@ struct KeyBinding: Codable, Equatable {
 
   var shownTitle: String { title.isEmpty ? action.title : title }
   var shownSymbol: String { symbol.isEmpty ? action.symbol : symbol }
+  /// The shortcut behind a name of one's own, "⌘C" for "복사".
+  var shortcut: String? {
+    guard case .keys = action, !title.isEmpty, title != action.title else { return nil }
+    return action.title
+  }
   /// Set when the app's own icon is shown instead of a symbol.
   var iconPath: String? { symbol.isEmpty ? action.iconPath : nil }
 }
@@ -239,7 +244,16 @@ struct DeckConfig: Codable, Equatable {
   /// Controls whose action has nothing to act on yet; a save leaves them out.
   var incomplete: [Slot] { Slot.all.filter { self[$0.page, $0.control]?.action.isIncomplete == true } }
 
-  /// Everything the next save has to write.
+  /// What a save writes: the changes, then every other choice too. The keypad
+  /// cannot be read back, and a key was once found holding another page's action.
+  var writable: [Slot] {
+    pending + Slot.all.filter { slot in
+      guard let action = self[slot.page, slot.control]?.action, !action.isIncomplete else { return false }
+      return !isPending(slot.page, slot.control)
+    }
+  }
+
+  /// Controls that changed since they were stored.
   var pending: [Slot] {
     Slot.all.filter { isPending($0.page, $0.control) }
   }

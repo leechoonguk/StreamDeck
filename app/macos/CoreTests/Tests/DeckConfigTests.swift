@@ -197,4 +197,32 @@ struct DeckConfigTests {
     config.markStored(slot, .media(.mute))
     #expect(config.pending.isEmpty)
   }
+
+  @Test func aShortcutIsShownOnlyBehindANameOfItsOwn() {
+    let copy = KeypadAction.keys([KeyStroke("⌘C")!])
+    #expect(KeyBinding(title: "복사", action: copy).shortcut == "⌘C")
+    #expect(KeyBinding(action: copy).shortcut == nil)
+    #expect(KeyBinding(title: "소리", action: .media(.mute)).shortcut == nil)
+  }
+
+  @Test func theWidgetTurnsOnlyToAnotherPage() throws {
+    let store = SharedStore(
+      directory: FileManager.default.temporaryDirectory.appendingPathComponent("streamdeck-test-\(UUID().uuidString)"))
+    defer { try? FileManager.default.removeItem(at: store.directory) }
+    #expect(try !store.turnWidget(to: 0))
+    #expect(try store.turnWidget(to: 1))
+    #expect(try !store.turnWidget(to: 1))
+    #expect(store.read(WidgetPage.self, from: SharedStore.widgetPageFile)?.page == 1)
+  }
+
+  @Test func aSaveWritesTheChangesFirstAndThenEveryOtherChoice() {
+    var config = DeckConfig()
+    let old = DeckConfig.Slot(page: 0, control: .key1), new = DeckConfig.Slot(page: 2, control: .key1)
+    config[0, .key1] = KeyBinding(action: .media(.mute))
+    config.markStored(old, .media(.mute))
+    config[2, .key1] = KeyBinding(action: .media(.volumeUp))
+    config[1, .key1] = KeyBinding(action: .mac([MacStep(kind: .app)]))
+    #expect(config.pending == [new])
+    #expect(config.writable == [new, old])
+  }
 }

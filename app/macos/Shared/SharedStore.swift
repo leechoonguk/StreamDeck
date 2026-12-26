@@ -27,6 +27,13 @@ struct SharedStore {
     try JSONEncoder().encode(value).write(to: directory.appendingPathComponent(name), options: .atomic)
   }
 
+  /// Turns the widget to a page. False when it shows that page already.
+  func turnWidget(to page: Int) throws -> Bool {
+    guard read(WidgetPage.self, from: Self.widgetPageFile)?.page ?? 0 != page else { return false }
+    try write(WidgetPage(page: page), as: Self.widgetPageFile)
+    return true
+  }
+
   func exists(_ name: String) -> Bool {
     FileManager.default.fileExists(atPath: directory.appendingPathComponent(name).path)
   }

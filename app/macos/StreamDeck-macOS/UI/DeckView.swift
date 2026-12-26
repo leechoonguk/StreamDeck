@@ -143,8 +143,14 @@ struct DeckView: View {
         presetMenu("추천 배치로 시작")
       }
     } else {
-      Label("모두 키패드에 저장돼 있습니다", systemImage: "checkmark.circle.fill")
-        .font(.callout).foregroundStyle(.secondary).frame(height: 44)
+      HStack {
+        Label("모두 키패드에 저장돼 있습니다", systemImage: "checkmark.circle.fill").font(.callout).foregroundStyle(.secondary)
+        Spacer()
+        Button(deck.saving ? "저장하는 중…" : "모두 다시 저장") { deck.save() }
+          .disabled(!deck.connected || deck.saving)
+          .help("키패드가 화면과 다르게 동작할 때, 정한 키를 모두 다시 씁니다")
+      }
+      .frame(height: 44)
     }
   }
 

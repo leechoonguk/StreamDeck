@@ -91,10 +91,17 @@ final class DeckController: ObservableObject {
     if store == nil && message == nil { message = "공유 폴더를 열 수 없어 키 배치를 기억하지 못합니다." }
     runner = MacRunner { [weak self] slot in
       Self.log.notice("signal: page \(slot.page + 1) \(slot.control.rawValue, privacy: .public)")
-      guard let self, let steps = self.config.macSteps[slot] else { return }
+      guard let self else { return }
+      self.turnWidget(to: slot.page)
+      guard let steps = self.config.macSteps[slot] else { return }
       self.perform(steps)
     }
     listen()
+    // The widget may lack an icon, or still show what an earlier version drew.
+    if let store {
+      do { try writeIcons(to: store) } catch { Self.log.error("icons not written: \(error.localizedDescription, privacy: .public)") }
+      WidgetCenter.shared.reloadAllTimelines()
+    }
     let macControls = config.macSteps.keys.map { "\($0.page + 1)-\($0.control.rawValue)" }.sorted().joined(separator: " ")
     Self.log.notice("start: \(self.config.pending.count) not stored, Mac acts for [\(macControls, privacy: .public)]")
     connected = KeypadUSB.isConnected
@@ -107,10 +114,10 @@ final class DeckController: ObservableObject {
   /// Controls the next save overwrites for the first time: what they hold now is lost.
   var firstOverwrites: Int { config.pending.filter { config.stored($0) == nil }.count }
 
-  /// Stores every changed control on the keypad. Each one counts as stored as
+  /// Stores every chosen control on the keypad, the changed ones first. Each one counts as stored as
   /// soon as it is, so a pulled cable leaves only the rest to save.
   func save() {
-    let jobs = config.pending.compactMap { slot in config[slot.page, slot.control].map { (slot, $0.action) } }
+    let jobs = config.writable.compactMap { slot in config[slot.page, slot.control].map { (slot, $0.action) } }
     guard !saving, !jobs.isEmpty else { return }
     saving = true
     typing = nil
@@ -303,6 +310,13 @@ final class DeckController: ObservableObject {
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
     NSWorkspace.shared.icon(forFile: path).draw(in: NSRect(x: 0, y: 0, width: side, height: side))
     return bitmap.representation(using: .png, properties: [:])
+  }
+
+  /// The keypad does not tell its page. A signal does, as each page has its own.
+  private func turnWidget(to page: Int) {
+    do {
+      if try store?.turnWidget(to: page) == true { WidgetCenter.shared.reloadAllTimelines() }
+    } catch { Self.log.error("widget page not written: \(error.localizedDescription, privacy: .public)") }
   }
 
   private func publish() {
